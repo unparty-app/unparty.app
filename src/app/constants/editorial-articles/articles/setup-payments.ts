@@ -15,7 +15,7 @@ export const SETUP_PAYMENTS_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders sell from their own Next.js site with Polar: create a product, test a purchase in the sandbox with a test card, connect it to a project page with one config entry, and go live with production keys and a webhook.',
   category: 'SETUP.',
   date: '2026-09-30',
-  updated: '2026-10-16',
+  updated: '2026-11-17',
   published: true,
   author: 'justin-murry',
   readTime: '10 min',
@@ -123,7 +123,7 @@ export const SETUP_PAYMENTS_ARTICLE: EditorialArticle = {
     {
       id: 'config-para',
       type: 'paragraph',
-      content: 'Then open **src/data/FoundersConfig.json**, the file from [Make it yours](/article/setup-identity). Turn selling on with **checkout**, which a copy starts with off. At the bottom is **projects**, an empty list. Add one entry for your project page:'
+      content: 'Then open **src/data/FoundersConfig.json**, the file from [Your name on it](/article/setup-identity). Turn selling on with **checkout**, which a copy starts with off. At the bottom is **projects**, an empty list. Add one entry for your project page:'
     },
     {
       id: 'config-code',

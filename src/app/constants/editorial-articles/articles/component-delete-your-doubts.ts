@@ -5,11 +5,11 @@ import type { EditorialArticle } from '../types';
 export const COMPONENT_DELETE_YOUR_DOUBTS_ARTICLE: EditorialArticle = {
   slug: 'component-delete-your-doubts',
   title: 'DELETE YOUR DOUBTS.',
-  subtitle: 'two minutes. write them. delete them.',
-  description: 'A two minute timer to write down every doubt, then delete them one at a time with a stroke of the pen.',
+  subtitle: 'pick a time. write them. delete them.',
+  description: 'Pick a time, write down every doubt, then delete them one at a time with a stroke of the pen.',
   category: 'MAKE.',
   date: '2026-10-15',
-  updated: '2026-11-04',
+  updated: '2026-11-29',
   published: true,
   coverColor: 'theme',
   coverStyle: 'tile',
@@ -23,15 +23,24 @@ export const COMPONENT_DELETE_YOUR_DOUBTS_ARTICLE: EditorialArticle = {
       content: 'delete your doubts.'
     },
     {
-      id: 'what-it-does',
-      type: 'paragraph',
-      content: 'a two minute timer to write down every doubt, then delete them one at a time with a stroke of the pen.'
-    },
-    {
+      id: 'cols-1', type: 'columns', metadata: { layout: '1:1'},
+      leftSections: [{
       id: 'component',
       type: 'component',
       metadata: { componentName: 'DeleteYourDoubts', componentProps: {} }
+    },],
+    rightSections: [
+      {
+      id: 'what-it-does',
+      type: 'paragraph',
+      content: 'Start by picking a length of time for you to focus. Next write down whatever doubts you have that may be holding you back. As you let go and write out your doubts a small tally will appear. When time is up your doubts show up as a cloud, from there you can let them go or keep them and track where they show up in your writing.'
     },
+
+    ]
+
+    },
+    
+    
     {
       id: 'make-it-yours',
       type: 'heading',
@@ -40,7 +49,7 @@ export const COMPONENT_DELETE_YOUR_DOUBTS_ARTICLE: EditorialArticle = {
     {
       id: 'how-to-use',
       type: 'paragraph',
-      content: 'no props. your doubts stay yours unless you are the owner and choose to keep them.'
+      content: 'your doubts stay yours unless you are the owner and choose to keep them.'
     },
     {
       id: 'embed',

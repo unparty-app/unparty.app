@@ -15,7 +15,7 @@ export const SETUP_IDENTITY_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders put their own name on their Next.js site: fill in one config file with the site name, description, legal name, founder profile, photo and links, check it with one command, and see it on every page, in the footer, and on the founder page.',
   category: 'SETUP.',
   date: '2026-09-29',
-  updated: '2026-11-02',
+  updated: '2026-11-17',
   published: true,
   author: 'justin-murry',
   readTime: '8 min',
@@ -33,7 +33,7 @@ export const SETUP_IDENTITY_ARTICLE: EditorialArticle = {
     {
       id: 'intro',
       type: 'paragraph',
-      content: 'Everything so far has been about making your copy run. This step is about making it say who it belongs to. Your site\'s name, its description, the name in the footer, the founder on the founder page: all of it comes from one file, **FoundersConfig.json**. Right now it holds unparty\'s details. By the end of this step it holds yours.',
+      content: 'Your copy is live. Now make it say who it belongs to. Your site\'s name, its description, the name in the footer, the founder on the founder page: all of it comes from one file, **FoundersConfig.json**. Right now it holds unparty\'s details. By the end of this step it holds yours.',
       metadata: { dropCap: true }
     },
     {
@@ -60,6 +60,24 @@ export const SETUP_IDENTITY_ARTICLE: EditorialArticle = {
       stepTwo: { emoji: '2️⃣', action: 'Check it.', description: 'One command finds mistakes.' },
       stepThree: { emoji: '3️⃣', action: 'Ship it.', description: 'See your name, then push.' },
       successMetric: 'your site says it is yours.'
+    },
+    {
+      id: 'browser-columns',
+      type: 'columns',
+      metadata: { layout: '1:1' },
+      leftSections: [
+        { id: 'browser-heading', type: 'heading', content: 'in your browser.', metadata: { line: true } },
+        { id: 'browser-open', type: 'personal', content: 'open your repository on github.com.', metadata: { step: 1 } },
+        { id: 'browser-file', type: 'personal', content: 'src → data → FoundersConfig.json.', metadata: { step: 2 } },
+        { id: 'browser-edit', type: 'personal', content: 'the pencil. change the words in quotes.', metadata: { step: 3 } },
+        { id: 'browser-commit', type: 'personal', content: 'commit changes.', metadata: { step: 4 } }
+      ],
+      rightSections: [
+        { id: 'browser-check-heading', type: 'heading', content: 'then check.', metadata: { line: true } },
+        { id: 'browser-live', type: 'personal', content: 'your site updates in a minute or two.', metadata: { icon: 'Globe' } },
+        { id: 'browser-keep', type: 'personal', content: 'keep the quotes and commas. a missing one stops the update.', metadata: { icon: 'AlertCircle' } },
+        { id: 'browser-done', type: 'personal', content: 'that is the quick path. the rest is for when you want more.', metadata: { icon: 'Check' } }
+      ]
     },
     {
       id: 'divider-fill',

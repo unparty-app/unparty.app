@@ -14,7 +14,7 @@ export const SETUP_FIRST_STORY_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders publish a story on their own Next.js site: create the story file that pairs with a cover, write it in Markdown, publish it with one command so it gets a readable address, and push it live with GitHub Desktop.',
   category: 'SETUP.',
   date: '2026-09-29',
-  updated: '2026-10-21',
+  updated: '2026-11-24',
   published: true,
   author: 'justin-murry',
   readTime: '6 min',
@@ -235,7 +235,7 @@ export const SETUP_FIRST_STORY_ARTICLE: EditorialArticle = {
     {
       id: 'doubts-para',
       type: 'paragraph',
-      content: 'You just published your own words. The doubts show up right about now: too slow, not technical, who would read this. Give them two minutes, write each one down, then delete it. Keep them and your site watches your writing for you: on **/founders**, under **WORDS.**, only you see each doubt, sized by how often it turns up in your stories and articles. Tap one to jump to every place you wrote it. You can add or let go of one anytime in **/admin**, under **Your doubts**.'
+      content: 'You just published your own words. The doubts show up right about now: too slow, not technical, who would read this. Pick a time, write each one down, then delete it. Keep them and your site watches your writing for you: on **/founders**, under **WORDS.**, only you see each doubt, sized by how often it turns up in your stories and articles. Tap one to jump to every place you wrote it. You can add or let go of one anytime in **/admin**, under **Your doubts**.'
     },
     {
       // The exercise itself (components/doubts/DeleteYourDoubts): signed in as

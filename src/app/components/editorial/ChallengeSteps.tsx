@@ -21,6 +21,7 @@ import { resolveCoverSrc } from '../../utils/coverPath';
 import UnpppCircle from '../UnpppCircle';
 import CoverImageBackground from './CoverImageBackground';
 import StepNumberOverlay from './StepNumberOverlay';
+import HandTitle from '../build-yours/HandTitle';
 import SleekTabs from '../SleekTabs';
 import NamedIcon, { hasNamedIcon } from '../icons/NamedIcon';
 
@@ -72,6 +73,8 @@ const StepCard: React.FC<{ step: Shown; index: number; colorValue: string; done?
   const stepIcon = hasNamedIcon(step.icon);
   const emoji = !stepIcon && step.emoji && !KEYCAP.test(step.emoji.trim()) ? step.emoji : null;
   const action = step.action || step.setup?.title || '';
+  // The quick path (OWN) writes its step titles by hand
+  const title = !step.action && step.setup?.chapter === 'OWN' ? <HandTitle title={action} delayMs={400 + index * 350} /> : action;
   const description = step.description || step.setup?.blurb || '';
   const href = step.setup?.href;
   const ring = <StepNumberOverlay number={done ? '✓' : index + 1} colorValue={colorValue} weight={done ? 'bold' : 'thin'} className="h-full w-full overflow-visible" />;
@@ -115,11 +118,11 @@ const StepCard: React.FC<{ step: Shown; index: number; colorValue: string; done?
             <p className="font-vt323 text-lg uppercase leading-none" style={{ color: colorValue }}>
               {href ? (
                 <Link href={href} className="group/step inline-flex items-center gap-1 hover:underline hover:underline-offset-4">
-                  {action}
+                  {title}
                   <span className="transition-transform group-hover/step:translate-x-0.5">→</span>
                 </Link>
               ) : (
-                action
+                title
               )}
               {emoji && <span className="ml-2 align-middle text-base normal-case">{emoji}</span>}
             </p>

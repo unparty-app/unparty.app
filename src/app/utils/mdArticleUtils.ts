@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { EditorialArticle, EditorialSection } from '../constants/editorial-articles';
 import { processInlineFormatting } from './inlineFormatting';
-import { parseScrollRowParams, parseComponentParams } from './storyToEditorialConverter';
+import { parseScrollRowParams, parseComponentParams, parseBadgeParams } from './storyToEditorialConverter';
 import { isPoemFence, poemSection } from './poem';
 import { resolveCoverSrc } from './coverPath';
 import { SITE_NAME } from '../constants/organization';
@@ -167,6 +167,32 @@ export function markdownToEditorialSections(content: string): EditorialSection[]
         metadata: {
           componentName: params.name,
           componentProps: params.props
+        }
+      });
+      continue;
+    }
+
+    // Handle Badge custom syntax (shared with the story pipeline):
+    // :::badge[text=Text,variant=primary,size=md,link=/path]:::
+    if (line.startsWith(':::badge[') && line.endsWith(']:::')) {
+      if (currentSection) {
+        sections.push({
+          id: `section-${sectionId++}`,
+          type: sectionType,
+          content: processInlineFormatting(currentSection.trim())
+        });
+        currentSection = '';
+      }
+
+      const params = parseBadgeParams(line.slice(9, -4));
+      sections.push({
+        id: `badge-${sectionId++}`,
+        type: 'badge',
+        metadata: {
+          badgeText: params.text,
+          badgeVariant: params.variant as 'primary' | 'secondary' | 'header',
+          badgeSize: params.size as 'sm' | 'md' | 'lg',
+          badgeLink: params.link
         }
       });
       continue;

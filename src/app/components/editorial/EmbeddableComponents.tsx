@@ -36,11 +36,12 @@ import InkSystem from '../resume/InkSystem';
 import NextStep from '../resume/NextStep';
 import { useChartSource } from '../resume/useChartSource';
 import InkTimeline from '../resume/InkTimeline';
+import InkWeeks from '../resume/InkWeeks';
 import InkWords from '../resume/InkWords';
 import StackLedger from '../resume/StackLedger';
 import ViewsChart from '../resume/ViewsChart';
 import RepoFocus from '../RepoFocus';
-import type { FocusData, PathStop, StackLine, TimelineMonth, TimelineSeries, ViewsData, WordCount, WordSource, SystemLink, SystemNode } from '../resume/types';
+import type { FocusData, PathStop, PlanWeek, StackLine, TimelineMonth, TimelineSeries, ViewsData, WordCount, WordSource, SystemLink, SystemNode } from '../resume/types';
 import StepModal, { StepCardContent, type StepModalStep, type StepModalUnppp } from '../StepModal';
 import ColorSphere from '../ColorSphere';
 import { resolveCoverSrc, isVideoCover } from './CoverImageBackground';
@@ -400,6 +401,17 @@ export const EmbeddableInkTimeline: React.FC<Record<string, unknown>> = (props) 
   );
   if (!chart || (!chart.months?.length && !chart.series?.length)) return null;
   return <InkTimeline months={chart.months} series={chart.series} label={chart.label ?? 'Month by month'} />;
+};
+
+/**
+ * EmbeddableInkWeeks - a plan's weeks along one pen line, each filled as far
+ * as it landed, with what happened instead hanging below. Its weeks come from
+ * a TS article; a markdown directive can't carry them.
+ */
+export const EmbeddableInkWeeks: React.FC<Record<string, unknown>> = (props) => {
+  const { weeks, label, from, to, open } = props as { weeks?: PlanWeek[]; label?: string; from?: string; to?: string; open?: number };
+  if (!Array.isArray(weeks) || weeks.length === 0) return null;
+  return <InkWeeks weeks={weeks} label={label ?? 'Week by week'} from={from} to={to} open={open} />;
 };
 
 /** EmbeddableInkPath - projects by stage, as cover circles, with an arc to each one they lead to */

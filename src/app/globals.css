@@ -1378,12 +1378,9 @@ html[data-tray-open] .page-navigation {
   }
 }
 
-/* Delete Your Doubts (components/doubts/DeleteYourDoubts): a doubt rises in
-   as it's written, and deleting one draws a pen stroke through it in the
-   theme color (--strike), left to right, the way the brand rings' pen writes */
-.doubt-in {
-  animation: ink-rise 420ms ease-out both;
-}
+/* Delete Your Doubts (components/doubts/DeleteYourDoubts): deleting a doubt
+   draws a pen stroke through it in the theme color (--strike), left to right,
+   the way the brand rings' pen writes */
 .doubt::after {
   content: '';
   position: absolute;
@@ -1401,7 +1398,6 @@ html[data-tray-open] .page-navigation {
   transform: scaleX(1) rotate(-1.5deg);
 }
 @media (prefers-reduced-motion: reduce) {
-  .doubt-in { animation: none; }
   .doubt::after { transition: none; }
 }
 

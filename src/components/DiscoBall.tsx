@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Environment } from '@react-three/drei';
+import { OrbitControls, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme } from '../app/contexts/ThemeContext';
 
@@ -184,6 +184,27 @@ function Lights({ color, mode }: LightsProps) {
   );
 }
 
+// The room the ball reflects: rendered once into the environment map
+function RoomReflections({ color }: { color: string }) {
+  return (
+    <Environment resolution={256} frames={1}>
+      <color attach="background" args={['#050505']} />
+      {/* A wide soft panel overhead, white, so the tiles always catch light */}
+      <Lightformer form="rect" intensity={2} position={[0, 5, -2]} scale={[10, 2, 1]} rotation-x={Math.PI / 2} />
+      {/* Your color, in strips around the room */}
+      <Lightformer form="rect" intensity={3} color={color} position={[-5, 1, -1]} scale={[2, 6, 1]} rotation-y={Math.PI / 2} />
+      <Lightformer form="rect" intensity={3} color={color} position={[5, -1, -1]} scale={[2, 6, 1]} rotation-y={-Math.PI / 2} />
+      {/* Behind the viewer: what the tiles facing you reflect */}
+      <Lightformer form="rect" intensity={1.2} position={[0, 1, 6]} scale={[8, 3, 1]} rotation-y={Math.PI} />
+      <Lightformer form="rect" intensity={2} color={color} position={[-3, -2, 6]} scale={[3, 2, 1]} rotation-y={Math.PI} />
+      {/* Small bright spots, the sparkle */}
+      <Lightformer form="circle" intensity={6} position={[2, 3, 4]} scale={0.6} />
+      <Lightformer form="circle" intensity={4} color={color} position={[-3, -2, 4]} scale={0.8} />
+      <Lightformer form="ring" intensity={3} color={color} position={[0, -5, 0]} scale={3} rotation-x={-Math.PI / 2} />
+    </Environment>
+  );
+}
+
 // Main Disco Ball Scene Component
 export default function DiscoBallScene({
   color,
@@ -213,9 +234,12 @@ export default function DiscoBallScene({
           rotationSpeed={rotationSpeed}
         />
         
-        {/* Environment map for reflections */}
-        <Environment preset="night" />
-        
+        {/* What the mirror tiles reflect: a dark room with a few glowing
+            panels, drawn here in your color. Built in the scene, so there's
+            no file to download (drei's presets fetched one from a CDN that
+            stopped answering, and the page broke with it) */}
+        <RoomReflections color={finalColor} />
+
         {/* Camera controls */}
         {enableControls && (
           <OrbitControls

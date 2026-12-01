@@ -10,11 +10,10 @@ import { SETUP_STEPS, setupStepId, type SetupChapter } from '../../../prisma/set
 // `cover` takes anything resolveCoverSrc does (a coverId, a public/covers
 // filename, or an absolute path); without one the circle is colorValue
 export const CHAPTERS: { id: SetupChapter; promise: string; cover?: string }[] = [
-  { id: 'OWN', promise: 'unparty.app is software you own.' },
+  { id: 'OWN', promise: 'your site, live, with your name on it.' },
   { id: 'RUN', promise: 'build and run your app.' },
   { id: 'SHIP', promise: 'connect your own domain and process.' },
   { id: 'FILL', promise: 'add your pictures, your words, your way.' },
-  { id: 'YOURS', promise: 'make it your own.' },
 ];
 
 export type SetupStep = (typeof SETUP_STEPS)[number];

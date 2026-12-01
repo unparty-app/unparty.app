@@ -81,6 +81,15 @@ export const SETUP_STEPS: SetupStep[] = [
     articleSlug: 'setup-get-your-copy',
   },
   {
+    key: 'identity',
+    chapter: 'OWN',
+    title: 'Your name on it',
+    description:
+      'Put your name on your live site: edit src/data/FoundersConfig.json on github.com (or in your editor), commit, and Vercel publishes it. Site name, description, legal name, your founder profile, photo and links.',
+    link: '/article/setup-identity',
+    articleSlug: 'setup-identity',
+  },
+  {
     key: 'install-tools',
     chapter: 'RUN',
     title: 'Install the tools',
@@ -98,16 +107,6 @@ export const SETUP_STEPS: SetupStep[] = [
       'Run npm run dev and walk your own site: the pages anyone can open, and /admin and /party staying locked.',
     link: '/article/setup-first-run',
     articleSlug: 'setup-first-run',
-  },
-  {
-    key: 'deploy',
-    chapter: 'SHIP',
-    title: 'Deploy',
-    description:
-      'Used the button? You are already live, and pushing to main publishes. Otherwise, import your repository into Vercel (Node 24.x) and deploy. It needs no keys. Any you add later go in Vercel too, with a CRON_SECRET once you have a database.',
-    link: '/article/setup-deploy',
-    articleSlug: 'setup-deploy',
-    sourceDoc: 'docs/guides/DEPLOYMENT.md + src/app/theunpartyapp/VERCEL_ENV_SETUP.md',
   },
   {
     key: 'domain',
@@ -160,14 +159,17 @@ export const SETUP_STEPS: SetupStep[] = [
     articleSlug: 'setup-first-project-page',
     sourceDoc: 'src/app/theunpartyapp/PAGE_CREATION_README.md',
   },
+
+  // Optional: only for a copy not made with the button, which deploys it
   {
-    key: 'identity',
-    chapter: 'YOURS',
-    title: 'Make it yours: identity',
+    key: 'deploy',
+    optional: true,
+    title: 'Deploy',
     description:
-      'Fill in src/data/FoundersConfig.json (site name, description, legal name, your founder profile, photo, cover and links), run npm run check:identity until it is clean, check the tab title, footer and /founders, and push.',
-    link: '/article/setup-identity',
-    articleSlug: 'setup-identity',
+      'Used the button? You are already live, and pushing to main publishes. Otherwise, import your repository into Vercel (Node 24.x) and deploy. It needs no keys. Any you add later go in Vercel too, with a CRON_SECRET once you have a database.',
+    link: '/article/setup-deploy',
+    articleSlug: 'setup-deploy',
+    sourceDoc: 'docs/guides/DEPLOYMENT.md + src/app/theunpartyapp/VERCEL_ENV_SETUP.md',
   },
 
   // Optional: a copy runs live without any of these. These three open /admin and /party

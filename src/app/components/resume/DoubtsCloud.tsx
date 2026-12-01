@@ -7,24 +7,28 @@ import { useTheme } from '../../contexts/ThemeContext';
 import InkStage from '../ink/InkStage';
 import { InkWord } from '../ink/primitives';
 import { InkCircle } from '../depend/ink';
+import { scatter } from '../ink/pen';
 import type { DoubtReferences } from '@/lib/doubt-references';
 
 const MIN_PX = 16;
 const MAX_PX = 48;
 const LABEL = 'font-google-sans-code text-[10px] uppercase tracking-wide text-[var(--text-muted)]';
+// The exercise's home article: every copy has it
+const EXERCISE = '/article/component-delete-your-doubts';
+const QUIET_LINK = 'font-google-sans-code text-xs uppercase tracking-wider text-[var(--text-muted)] underline decoration-dotted underline-offset-4 hover:text-[var(--foreground)]';
+const LEAVE_MS = 500;
 
 /** A text fragment link: the browser scrolls to the phrase and highlights it */
 const toPhrase = (href: string, doubt: string) => `${href}#:~:text=${encodeURIComponent(doubt)}`;
 
-// A steady place for each doubt, so the field reads as a cloud, not a ranking
-const scatter = (word: string) => [...word].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
 
 /**
  * DoubtsCloud - the founder's doubts (src/lib/doubts.ts), as a cloud in ink:
  * each struck through, sized by how often it surfaces in their published
  * stories and articles. Tap one and its pieces open below, each a link
- * straight to the phrase in that piece. A doubt not found in the writing sits
- * small and faint.
+ * straight to the phrase in that piece, and "let it go" under them removes
+ * it (/api/admin/doubts { remove }): it fades out of the cloud. A doubt not
+ * found in the writing sits small and faint.
  *
  * Only the founder sees it: for anyone not signed in as an admin it renders
  * nothing and asks for nothing (doubts are private; /api/admin/doubts is admin
@@ -37,6 +41,26 @@ export default function DoubtsCloud() {
   const isFounder = user?.publicMetadata?.role === 'admin';
   const [doubts, setDoubts] = useState<DoubtReferences[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
+  // Letting one go: it fades and shrinks out of the cloud, then the list comes back without it
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const [letGoFailed, setLetGoFailed] = useState(false);
+
+  const letGo = async (doubt: string) => {
+    setLetGoFailed(false);
+    try {
+      const res = await fetch('/api/admin/doubts', { method: 'POST', body: JSON.stringify({ remove: [doubt] }) });
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setChosen(null);
+      setLeaving(doubt);
+      window.setTimeout(() => {
+        setDoubts(data?.doubts ?? []);
+        setLeaving(null);
+      }, LEAVE_MS);
+    } catch {
+      setLetGoFailed(true);
+    }
+  };
 
   useEffect(() => {
     if (!isLoaded || !isFounder) return;
@@ -74,7 +98,7 @@ export default function DoubtsCloud() {
       {doubts.length === 0 ? (
         <p className="max-w-xl font-space-grotesk text-sm text-[var(--text-muted)]">
           no doubts yet. write some down and delete them in{' '}
-          <Link href="/theunpartyunppp" className="underline decoration-dotted underline-offset-4 hover:text-[var(--foreground)]">delete your doubts</Link>
+          <Link href={EXERCISE} className="underline decoration-dotted underline-offset-4 hover:text-[var(--foreground)]">delete your doubts</Link>
           , or add them in{' '}
           <Link href="/admin" className="underline decoration-dotted underline-offset-4 hover:text-[var(--foreground)]">/admin</Link>
           . each one shows here with every place it turns up in your writing.
@@ -84,11 +108,15 @@ export default function DoubtsCloud() {
           <InkStage>
             <ul className="flex flex-wrap items-baseline gap-x-6 gap-y-2" aria-label="Your doubts, by how often they appear in your writing">
               {field.map((entry) => (
-                <li key={entry.doubt}>
+                <li
+                  key={entry.doubt}
+                  className="transition-[opacity,transform] ease-in motion-reduce:transition-none"
+                  style={{ transitionDuration: `${LEAVE_MS}ms`, ...(leaving === entry.doubt ? { opacity: 0, transform: 'scale(0.6)' } : {}) }}
+                >
                   <InkWord beat={entry.rank * 0.35} className="relative font-vt323 leading-none">
                     <button
                       type="button"
-                      onClick={() => setChosen(chosen === entry.doubt ? null : entry.doubt)}
+                      onClick={() => { setChosen(chosen === entry.doubt ? null : entry.doubt); setLetGoFailed(false); }}
                       aria-pressed={chosen === entry.doubt}
                       aria-label={`${entry.doubt}: ${entry.count === 0 ? 'not in your writing' : `${entry.count} times in ${entry.pieces.length} ${entry.pieces.length === 1 ? 'piece' : 'pieces'}`}`}
                       className="relative rounded px-1 outline-none transition-opacity focus-visible:ring-2"
@@ -110,6 +138,11 @@ export default function DoubtsCloud() {
             </ul>
           </InkStage>
 
+          {/* More doubts: back through the exercise, which adds to these */}
+          <Link href={EXERCISE} className={`mt-6 inline-block ${QUIET_LINK}`}>
+            delete more doubts
+          </Link>
+
           {open && (
             <div className="mt-8 max-w-2xl border-t pt-4" style={{ borderColor: `${colorValue}33` }}>
               <p className={LABEL}>
@@ -130,6 +163,11 @@ export default function DoubtsCloud() {
                   </li>
                 ))}
               </ul>
+              {/* The second step: done with this one, it leaves the cloud (and /admin's list) */}
+              <button type="button" onClick={() => letGo(open.doubt)} className={`mt-4 ${QUIET_LINK}`}>
+                let it go
+              </button>
+              {letGoFailed && <p className={`mt-2 ${LABEL}`}>that didn&apos;t let go. try again.</p>}
             </div>
           )}
         </>

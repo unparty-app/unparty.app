@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { formatShortDate, type Problem } from '@/lib/worksheet';
+import { formatShortDate, problemStatement, type Problem } from '@/lib/worksheet';
 
 /** Perceived brightness (YIQ), so the idea name stays readable on any problem color */
 const isLight = (hex: string) => {
@@ -11,13 +11,15 @@ const isLight = (hex: string) => {
 
 /**
  * A problem in the ScrollRow, shaped like the /unppp/[type] repo cards: a block of
- * the problem's color with its name, then when it's due and how many times it grew.
+ * the problem's color with its idea's name, then the problem it solves, when it's
+ * due and how many times it grew.
  * Opens the problem's article
  */
 export default function ProblemCard({ problem, fallbackColor }: { problem: Problem; fallbackColor: string }) {
   const color = problem.color ?? fallbackColor;
   const ink = isLight(color) ? '#0D0C1D' : '#F0F0F0';
   const grew = problem.versions.length - 1;
+  const statement = problemStatement(problem.latest);
 
   return (
     <Link
@@ -33,6 +35,8 @@ export default function ProblemCard({ problem, fallbackColor }: { problem: Probl
         </h3>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4 font-google-sans-code text-[10px] uppercase tracking-wide text-[var(--text-muted)]">
+        {/* What the idea solves, in their words */}
+        {statement && <p className="mb-2 line-clamp-2 font-space-grotesk text-xs normal-case leading-relaxed tracking-normal text-[var(--foreground)]">{statement}</p>}
         <span>{problem.latest.deadline ? `by ${formatShortDate(problem.latest.deadline)}.` : 'no finish date.'}</span>
         <span>{grew === 0 ? 'first version.' : `grew ${grew} time${grew === 1 ? '' : 's'}.`}</span>
       </div>

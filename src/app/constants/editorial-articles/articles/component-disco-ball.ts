@@ -9,6 +9,7 @@ export const COMPONENT_DISCO_BALL_ARTICLE: EditorialArticle = {
   description: 'DiscoBall is a 3D mirror ball for your site, in your theme color, with four lighting modes. Drag it around, zoom in, and make it better.',
   category: 'MAKE.',
   date: '2026-10-15',
+  updated: '2026-11-24',
   published: true,
   coverColor: 'theme',
   coverStyle: 'compound-eye',
@@ -50,7 +51,7 @@ export const COMPONENT_DISCO_BALL_ARTICLE: EditorialArticle = {
     {
       id: 'improve',
       type: 'paragraph',
-      content: 'This was always one of my favorite pieces, and it is heavy. it draws every frame, even when nobody is looking, and its night reflections download a lighting file each time it loads. so it left the homepage and got its own page here. if you love 3D, make it lighter: draw only when it moves, or bake the reflections in. then send it back.'
+      content: 'This was always one of my favorite pieces, and it is heavy, so it left the homepage and got its own page here. its reflections used to download a lighting file every time it loaded, and the day that file stopped answering, the ball took the page down with it. now it draws its own room to reflect, a few glowing panels in your color, so there is nothing to download. it still draws every frame, even when nobody is looking. if you love 3D, make it lighter: draw only when it moves. then send it back.'
     },
     {
       id: 'embed',

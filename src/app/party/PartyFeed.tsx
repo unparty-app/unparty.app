@@ -3,7 +3,7 @@ import { useFetch } from '@/hooks/useFetch';
 import { useTheme } from '../contexts/ThemeContext';
 import { useBrandColorsContext } from '../contexts/BrandColorsContext';
 import { Lightbulb } from '@/app/components/icons';
-import DiscoBallScene from '../../components/DiscoBall';
+import DiscoBallScene from '../../components/DiscoBallLazy';
 import PageAsterisk from '../components/PageAsterick';
 import ScrollRow from '../../components/HorizontalRow';
 import ProblemFeed from '../components/problems/ProblemFeed';

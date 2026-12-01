@@ -9,6 +9,7 @@ import { CHAPTERS, SETUP_STEPS, resolveSetupStep, type SetupChapter } from '../.
 import { resolveCoverSrc } from '../../utils/coverPath';
 import UnpppCircle from '../UnpppCircle';
 import StepNumberOverlay from './StepNumberOverlay';
+import HandTitle from '../build-yours/HandTitle';
 
 /**
  * SetupCurriculum — the SETUP. curriculum (#1094) as a reading path.
@@ -108,6 +109,8 @@ export default function SetupCurriculum({ variant = 'full' }: SetupCurriculumPro
           blurb: href ? blurb : 'not written yet.',
           meta: step.optional ? 'optional' : undefined,
           spaced: index > 0 && requiredPath[index - 1].chapter !== step.chapter,
+          // The quick path (OWN) writes its titles by hand
+          hand: step.chapter === 'OWN',
         },
       };
     }),
@@ -172,6 +175,8 @@ interface RowProps {
   spaced?: boolean;
   /** false inside a chapter tab, where the tab already names the chapter */
   showChapter?: boolean;
+  /** the title writes itself in by hand (HandTitle), when it has lettering */
+  hand?: boolean;
   colorValue: string;
 }
 
@@ -179,7 +184,7 @@ interface RowProps {
 // above the copy), typeset like `personal`
 // (Space Grotesk, text-xs → md:text-sm, leading-relaxed, muted) with its
 // hover: the title takes the theme color and grows from the left
-function Row({ index, number, chapter, cover, href, title, blurb, meta, spaced, showChapter = true, colorValue }: RowProps) {
+function Row({ index, number, chapter, cover, href, title, blurb, meta, spaced, showChapter = true, hand = false, colorValue }: RowProps) {
   const body = (
     <>
       <span className="step-ring relative size-7 shrink-0" style={{ ['--i' as string]: index }}>
@@ -205,7 +210,7 @@ function Row({ index, number, chapter, cover, href, title, blurb, meta, spaced, 
             href ? 'text-[var(--foreground)] group-hover:scale-105 group-hover:text-[var(--theme-color,_#f9c22e)]' : 'text-[var(--text-muted)]'
           }`}
         >
-          {title}
+          {hand ? <HandTitle title={title} delayMs={400 + index * 350} /> : title}
         </span>
         {meta && (
           <span className="ml-4 whitespace-nowrap font-google-sans-code text-[10px] uppercase text-[var(--text-muted)]">{meta}</span>

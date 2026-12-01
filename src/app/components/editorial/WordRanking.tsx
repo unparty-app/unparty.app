@@ -8,7 +8,7 @@ import InkWords from '../resume/InkWords';
 import { useSiteCloud, wordField, type FieldEntry } from '../YourWords';
 import { wordsOf } from '@/lib/words';
 import { setReaderRanking, useReaderAnswers, useReaderRankings } from '@/lib/challenge-answers';
-import { RANKING_LABEL, RANKING_PROMPT, RankingDone, useIsOwner, WriteYourWords } from './RankingParts';
+import { RANKING_LABEL, RANKING_PROMPT, ProblemFirst, RankingDone, useIsOwner } from './RankingParts';
 
 /**
  * WordRanking - a ranking with no question to set up (#1310): the choices are
@@ -19,9 +19,9 @@ import { RANKING_LABEL, RANKING_PROMPT, RankingDone, useIsOwner, WriteYourWords 
  * and the rest close up. The words don't move, and there's no save and no
  * results screen: picking, saved and changing your mind are the one view.
  *
- * Until someone has written, these are the site's words, and that's the point:
- * the page reads as somebody else's until you write (WriteYourWords). Their
- * ranking waits in the tab and goes with their worksheet.
+ * It opens on the reader's problem alone (ProblemFirst); the words appear once
+ * they've said it, theirs in ink among the site's. Their ranking waits in the
+ * tab and goes with their worksheet, where they name the idea that solves it.
  */
 export default function WordRanking({ prompt, words: wanted = 5 }: { prompt: string; words?: number }) {
   const { colorValue } = useTheme();
@@ -47,34 +47,32 @@ export default function WordRanking({ prompt, words: wanted = 5 }: { prompt: str
 
   return (
     <div className="w-full text-left">
-      <h3 className={RANKING_PROMPT}>{prompt}</h3>
+      <ProblemFirst cloudIsEmpty={loaded && !site.length && !field.length}>
+        <h3 className={RANKING_PROMPT}>{prompt}</h3>
 
-      <div className="mt-4">
-        <WriteYourWords cloudIsEmpty={loaded && !site.length && !field.length} />
-      </div>
+        {shown.length > 0 && (
+          <div className="mt-6">
+            <InkWords filter={false} field={shown} selected={ranked} onToggle={toggle} max={wanted} numbered />
+          </div>
+        )}
 
-      {shown.length > 0 && (
-        <div className="mt-6">
-          <InkWords filter={false} field={shown} selected={ranked} onToggle={toggle} max={wanted} numbered />
-        </div>
-      )}
-
-      {needed > 0 && (
-        <p className={`${RANKING_LABEL} mt-6`} style={{ color: done ? colorValue : 'var(--text-muted)' }} aria-live="polite">
-          {ranked.length} of {needed}.
-        </p>
-      )}
-
-      {done && (
-        <>
-          <p className="mt-2 font-space-grotesk text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            this stays in this tab until you{' '}
-            <Link href="/waitlist/apply" className="underline underline-offset-4" style={{ color: colorValue }}>send your problem</Link>
-            . once sent, whoever runs this site can read it.
+        {needed > 0 && (
+          <p className={`${RANKING_LABEL} mt-6`} style={{ color: done ? colorValue : 'var(--text-muted)' }} aria-live="polite">
+            {ranked.length} of {needed}.
           </p>
-          <RankingDone />
-        </>
-      )}
+        )}
+
+        {done && (
+          <>
+            <p className="mt-2 font-space-grotesk text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              next,{' '}
+              <Link href="/waitlist/apply" className="underline underline-offset-4" style={{ color: colorValue }}>name the idea that solves it</Link>
+              . until you send it, this stays in this tab. once sent, whoever runs this site can read it.
+            </p>
+            <RankingDone />
+          </>
+        )}
+      </ProblemFirst>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { BUILD_TYPES, classifyWords } from '@/lib/word-types';
 import InkWords from './resume/InkWords';
 import BuildTypePicker from './BuildTypePicker';
 import { useSiteCloud, wordField, type FieldEntry } from './YourWords';
-import { WriteYourWords } from './editorial/RankingParts';
+import { ProblemBox, useReaderProblem } from './editorial/RankingParts';
 import { wordsOf } from '@/lib/words';
 import { fillMissingReaderAnswers, fillMissingReaderRankings, useReaderAnswers, useReaderRankings, type ReaderAnswers } from '@/lib/challenge-answers';
 
@@ -43,6 +43,9 @@ const QUESTIONS = [
   { id: 'alone', label: 'QUESTION', prompt: 'which five words do you connect with the most?', description: '' },
 ];
 
+// The first step is the problem, in their own words; the word questions follow
+const FIRST_QUESTION = 1;
+
 // Signed out, the picks wait in this tab for sign in
 const PICKS_KEY = 'problem-worksheet-picks';
 const TAGS_KEY = 'problem-worksheet-tags';
@@ -70,6 +73,10 @@ const loadSaved = <T,>(key: string): Record<string, T> => {
  * the submission as its prompt and five words (answeredQuestions), which a
  * problem's article lists, along with the kind of build they point to.
  *
+ * It starts with the problem in their own words (ProblemBox, the same answer a
+ * word ranking asks), which travels as the problem their idea solves and fills
+ * the word field the questions pick from. Sending takes one.
+ *
  * Someone who answered a challenge's questions (ChallengeSteps, #265) picks
  * from their own words among the site's: wordField, counted from what they
  * wrote. Those travel with the submission too. The owner hasn't tagged words
@@ -91,6 +98,7 @@ const ProblemWorksheet: React.FC = () => {
   const [tagging, setTagging] = useState<string[]>([]);
   const answers = useDeferredValue(useReaderAnswers());
   const rankings = useReaderRankings();
+  const problem = useReaderProblem().trim();
   const { words: site, loaded: siteLoaded } = useSiteCloud();
 
   // Who's here, their last problem, and each question's text and saved words
@@ -174,11 +182,13 @@ const ProblemWorksheet: React.FC = () => {
   // The picked words only they can say anything about
   const ownWords = useMemo(() => [...new Set(allWords)].filter((word) => !WORD_TYPES[word]), [allWords]);
   const asksToTag = !!ownCloud && ownWords.length > 0;
-  const formSlide = QUESTIONS.length + (asksToTag ? 1 : 0);
+  const tagSlide = FIRST_QUESTION + QUESTIONS.length;
+  const formSlide = tagSlide + (asksToTag ? 1 : 0);
   const current = Math.min(slide, formSlide);
+  const isProblemSlide = current === 0;
   const isFormSlide = current === formSlide;
-  const isTagSlide = asksToTag && current === QUESTIONS.length;
-  const question = current < QUESTIONS.length ? QUESTIONS[current] : null;
+  const isTagSlide = asksToTag && current === tagSlide;
+  const question = current >= FIRST_QUESTION && current < tagSlide ? QUESTIONS[current - FIRST_QUESTION] : null;
   const shownWords = (questionId: string): FieldEntry[] | undefined => {
     if (!ownCloud) return undefined;
     // A word they picked stays on the page to let go of, even once their answers change
@@ -274,7 +284,7 @@ const ProblemWorksheet: React.FC = () => {
     <div className="w-full">
       <div className="mb-6 flex items-baseline justify-between gap-4">
         <p className={LABEL} style={{ color: 'var(--text-muted)' }}>
-          {isFormSlide ? 'your details.' : isTagSlide ? 'your words.' : `question ${current + 1} of ${QUESTIONS.length}.`}
+          {isProblemSlide ? 'start here.' : isFormSlide ? 'your idea.' : isTagSlide ? 'your words.' : `question ${current} of ${QUESTIONS.length}.`}
         </p>
         {existingEntry?.updatedAt && (
           <p className={LABEL} style={{ color: colorValue }}>
@@ -292,7 +302,20 @@ const ProblemWorksheet: React.FC = () => {
             exit={{ opacity: 0, x: direction > 0 ? -32 : 32 }}
             transition={{ duration: 0.25, ease: 'easeInOut' }}
           >
-            {question ? (
+            {isProblemSlide ? (
+              <div>
+                <h3 className="font-space-grotesk text-lg font-medium leading-snug text-[var(--foreground)] md:text-xl">what is your problem?</h3>
+                <p className="mb-6 mt-1 font-space-grotesk text-sm" style={{ color: 'var(--text-muted)' }}>
+                  in your own words. it&apos;s what your idea will solve, and its words are the ones you pick from next.
+                </p>
+                <ProblemBox />
+                <div className="mt-6">
+                  <button type="button" onClick={theseFive} disabled={!problem} className={pill} style={{ borderColor: colorValue, color: colorValue }}>
+                    {problem ? 'this is my problem.' : 'write it to go on.'}
+                  </button>
+                </div>
+              </div>
+            ) : question ? (
               <div>
                 <p className={LABEL} style={{ color: colorValue }}>{question.label.toLowerCase()}.</p>
                 <h3 className="mt-1 font-space-grotesk text-lg font-medium leading-snug text-[var(--foreground)] md:text-xl">
@@ -306,9 +329,11 @@ const ProblemWorksheet: React.FC = () => {
                 </p>
 
                 {siteLoaded && !site.length && !ownCloud && (
-                  <div className="mb-6">
-                    <WriteYourWords cloudIsEmpty />
-                  </div>
+                  <p className="mb-6 font-space-grotesk text-sm" style={{ color: 'var(--text-muted)' }}>
+                    no words here yet.{' '}
+                    <button type="button" onClick={() => goTo(0)} className="underline underline-offset-4" style={{ color: colorValue }}>write your problem</button>
+                    {' '}and its words show up here.
+                  </p>
                 )}
                 <InkWords limit={40} filter={false} selected={picks[question.id] ?? []} onToggle={toggle(question.id)} max={WORDS_PER_ANSWER} field={shown} />
 
@@ -356,10 +381,21 @@ const ProblemWorksheet: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="grid gap-4">
+                {problem ? (
+                  <p className="font-space-grotesk text-sm leading-relaxed text-[var(--foreground)]">
+                    <span className={`${LABEL} mb-1 block`} style={{ color: colorValue }}>your problem.</span>
+                    {problem}
+                  </p>
+                ) : (
+                  <p className="font-space-grotesk text-xs" style={{ color: 'var(--text-muted)' }}>
+                    an idea needs its problem first.{' '}
+                    <button type="button" onClick={() => goTo(0)} className="underline underline-offset-4" style={{ color: colorValue }}>write it</button>.
+                  </p>
+                )}
                 {([
                   ['email', 'your email', 'email', 'info@unparty.app'],
                   ['name', 'your name', 'text', ''],
-                  ['ideaName', 'the idea', 'text', 'unparty.app'],
+                  ['ideaName', 'the idea that solves it', 'text', 'unparty.app'],
                   ['deadline', 'finish by', 'date', ''],
                 ] as const).map(([name, label, type, placeholder]) => (
                   <label key={name} className="grid gap-1">
@@ -392,7 +428,7 @@ const ProblemWorksheet: React.FC = () => {
                   <p className="font-space-grotesk text-xs" style={{ color: 'var(--text-muted)' }}>your answers go with this. whoever runs this site can read them.</p>
                 )}
                 <div>
-                  <button type="submit" disabled={isLoading} className={pill} style={{ backgroundColor: colorValue, borderColor: colorValue, color: 'var(--background)' }}>
+                  <button type="submit" disabled={isLoading || !problem} className={pill} style={{ backgroundColor: colorValue, borderColor: colorValue, color: 'var(--background)' }}>
                     {isLoading ? 'sending...' : existingEntry ? 'connect a new idea' : 'build your idea'}
                   </button>
                 </div>
@@ -429,7 +465,7 @@ const ProblemWorksheet: React.FC = () => {
             key={index}
             type="button"
             onClick={() => goTo(index)}
-            aria-label={index === formSlide ? 'Go to your details' : index === QUESTIONS.length ? 'Go to your words' : `Go to question ${index + 1}`}
+            aria-label={index === 0 ? 'Go to your problem' : index === formSlide ? 'Go to your idea' : (asksToTag && index === tagSlide) ? 'Go to your words' : `Go to question ${index}`}
             aria-current={index === current}
             className="h-2 rounded-full transition-all duration-200"
             style={{ width: index === current ? '20px' : '8px', backgroundColor: index === current ? colorValue : `${colorValue}40` }}

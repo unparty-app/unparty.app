@@ -10,7 +10,7 @@ export const SETUP_START_HERE_ARTICLE: EditorialArticle = {
   description: 'The SETUP. curriculum for software you own: get your own copy of the code, run it on your computer, put it on the internet at your own domain, fill it with your own covers, stories and articles, and make it yours. Step-by-step guides written for non-technical founders.',
   category: 'SETUP.',
   date: '2026-10-01',
-  updated: '2026-11-04',
+  updated: '2026-11-17',
   published: true,
   // Joins the app hub (/unppp/app): where building your own app starts
   unpppType: 'app',
@@ -41,7 +41,7 @@ export const SETUP_START_HERE_ARTICLE: EditorialArticle = {
     {
       id: 'no-code-note',
       type: 'personal',
-      content: 'no code needed. every step says what to click.',
+      content: 'the first four steps need only a browser. every step says what to click.',
       metadata: { icon: 'Lightbulb' }
     },
     {

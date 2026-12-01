@@ -63,3 +63,6 @@ export * from './articles/component-type-statline';
 export * from './articles/component-build-rhythm';
 export * from './articles/component-ink-system';
 export * from './articles/component-component-table';
+export * from './articles/component-clean-your-words';
+export * from './articles/component-creativity-score';
+export * from './articles/component-ink-weeks';

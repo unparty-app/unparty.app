@@ -10,7 +10,7 @@ export const SETUP_GET_YOUR_COPY_ARTICLE: EditorialArticle = {
   description: 'A step-by-step guide for non-technical founders to get their own copy of this site. Click one button to create a private repository on your GitHub account and put it online with Vercel, then download it with GitHub Desktop when you want to change it. No keys and no terminal required.',
   category: 'SETUP.',
   date: '2026-09-28',
-  updated: '2026-11-04',
+  updated: '2026-11-17',
   published: true,
   author: 'justin-murry',
   readTime: '1 min',
@@ -30,7 +30,7 @@ export const SETUP_GET_YOUR_COPY_ARTICLE: EditorialArticle = {
       metadata: { layout: '1:1' },
       leftSections: [
         { id: 'deploy-heading', type: 'heading', content: 'on vercel.', metadata: { line: true } },
-        { id: 'deploy-github', type: 'personal', content: 'continue with github.', metadata: { step: 1 } },
+        { id: 'deploy-github', type: 'personal', content: 'continue with github. [no account yet?](/article/setup-github)', metadata: { step: 1 } },
         { id: 'deploy-name', type: 'personal', content: 'name it.', metadata: { step: 2 } },
         { id: 'deploy-private', type: 'personal', content: 'keep it private.', metadata: { step: 3 } },
         { id: 'deploy-create', type: 'personal', content: 'click create.', metadata: { step: 4 } }
@@ -144,8 +144,8 @@ export const SETUP_GET_YOUR_COPY_ARTICLE: EditorialArticle = {
     {
       id: 'next-note',
       type: 'personal',
-      content: 'next: install the tools.',
-      metadata: { icon: 'ArrowRight', storyLink: '/article/setup-install-tools' }
+      content: 'next: put your name on it.',
+      metadata: { icon: 'ArrowRight', storyLink: '/article/setup-identity' }
     }
   ]
 };

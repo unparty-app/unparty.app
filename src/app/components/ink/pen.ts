@@ -8,6 +8,9 @@ export const wobble = (index: number, amount = 2.4) => {
   return (value - Math.floor(value) - 0.5) * amount;
 };
 
+/** A steady place for a word in a field (its hash), so a set of words reads as a cloud, not a ranking */
+export const scatter = (word: string) => [...word].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
+
 /** A smooth stroke through the points (midpoint quadratics), ending on the last */
 export function penPath(points: ReadonlyArray<readonly [number, number]>): string {
   if (points.length === 0) return '';

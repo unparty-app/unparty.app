@@ -17,6 +17,21 @@ export interface TimelineSeries {
   months: TimelineMonth[];
 }
 
+/** How much of a week's plan landed, on InkWeeks */
+export type WeekStatus = 'done' | 'mostly' | 'partial' | 'skipped';
+
+/** One week of a plan, on InkWeeks: what it called for, and what happened */
+export interface PlanWeek {
+  label: string; // "1"
+  dates?: string; // "JUL 25 – AUG 1"
+  planned: string; // What the week called for
+  days?: number; // How many days of work it planned: sizes its mark
+  status: WeekStatus;
+  shipped?: string; // What of the plan landed
+  instead?: string[]; // What happened that the plan never named
+  short?: string; // A word or two for it, hung under the week on wider screens
+}
+
 /** One service on the stack ledger, its cost spread to a month */
 export interface StackLine {
   id: string;

@@ -73,6 +73,8 @@ export function setReaderAnswer(prompt: string, text: string) {
 }
 
 export const fillMissingReaderAnswers = answers.fillMissing;
+/** The answers right now, outside render: what was already written when a page opened */
+export const readReaderAnswers = answers.read;
 export const useReaderAnswers = answers.use;
 
 /** Set one ranking, most first; no words is no ranking */

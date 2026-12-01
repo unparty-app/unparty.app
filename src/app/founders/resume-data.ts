@@ -607,7 +607,10 @@ export function resumeToArticle(resume: FounderResumeData): EditorialArticle {
       component('words-field', 'InkWords', { words: resume.words, from: 'both', limit: WORDS_SHOWN }),
       // The founder's doubts and where they surface in this writing; renders
       // only for the founder signed in (DoubtsCloud), nothing for visitors
-      component('doubts-cloud', 'DoubtsCloud', {})
+      component('doubts-cloud', 'DoubtsCloud', {}),
+      // The same words as a dataset to clean, trace and read, then try on your own (#1788)
+      line('words-clean-line', 'clean your words.'),
+      component('words-clean', 'CleanYourWords', { placement: 'founders-words' })
     );
   }
 

@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { CircleArrowLeft } from '@/app/components/icons'
 import ScrollRow from '../../components/HorizontalRow'
-import DiscoBallScene from '../../components/DiscoBall'
+import DiscoBallScene from '../../components/DiscoBallLazy'
 
 // The admin shell stays out of the way and uses the whole screen on wide ones:
 // /admin is the settings page, and each page it opens gets the page itself plus

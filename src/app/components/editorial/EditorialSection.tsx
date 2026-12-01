@@ -1628,10 +1628,24 @@ const componentRegistry: Record<ComponentName, React.LazyExoticComponent<React.C
       default: m.default
     }))
   ),
-  // DeleteYourDoubts - the unppp exercise: two minutes to write doubts, then delete them (the founder can keep them)
+  // DeleteYourDoubts - the unppp exercise: pick a time, write doubts, then delete them from a cloud (the founder can keep them)
   DeleteYourDoubts: React.lazy(() =>
     import('../doubts/DeleteYourDoubts').then(m => ({
       default: m.default
+    }))
+  ),
+  // CleanYourWords - the first thing a researcher does with data, on your own
+  // writing: gather, clean, look, trace, read (#1788)
+  CleanYourWords: React.lazy(() =>
+    import('../clean-your-words/CleanYourWords').then(m => ({
+      default: m.default as React.ComponentType<Record<string, unknown>>
+    }))
+  ),
+  // CreativityScore - the creativity score as it was in March 2026, kept as
+  // CleanYourWords' history (#1788); a still of itself in a copy
+  CreativityScore: React.lazy(() =>
+    import('../clean-your-words/CreativityScore').then(m => ({
+      default: m.default as React.ComponentType<Record<string, unknown>>
     }))
   ),
   // DoubtsCloud - the founder's doubts and where they surface in their writing (founder only)
@@ -1668,6 +1682,12 @@ const componentRegistry: Record<ComponentName, React.LazyExoticComponent<React.C
   InkTimeline: React.lazy(() =>
     import('./EmbeddableComponents').then(m => ({
       default: m.EmbeddableInkTimeline
+    }))
+  ),
+  // A plan's weeks against what happened: tap a week to read it
+  InkWeeks: React.lazy(() =>
+    import('./EmbeddableComponents').then(m => ({
+      default: m.EmbeddableInkWeeks
     }))
   ),
   StackLedger: React.lazy(() =>

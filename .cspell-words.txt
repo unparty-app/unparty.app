@@ -78,3 +78,4 @@ Jaccard
 solopreneurs
 Untime
 statline
+geospatial

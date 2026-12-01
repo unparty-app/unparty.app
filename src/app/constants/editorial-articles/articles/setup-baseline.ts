@@ -9,7 +9,7 @@ export const SETUP_BASELINE_ARTICLE: EditorialArticle = {
   description: 'A step-by-step guide to the baseline in your copy of unparty-app: the market pay that sets your hourly rate, what an hour costs in an LLM, and the projects you have built with their real hours. Keep the one your copy ships with, set your own numbers, or have your LLM make one for your market. Goal Budget and Expensd price every build with it.',
   category: 'SETUP.',
   date: '2026-10-17',
-  updated: '2026-10-18',
+  updated: '2026-11-17',
   published: true,
   author: 'justin-murry',
   readTime: '10 min',
@@ -74,7 +74,7 @@ export const SETUP_BASELINE_ARTICLE: EditorialArticle = {
     {
       id: 'pay-para',
       type: 'paragraph',
-      content: 'Open **src/data/FoundersConfig.json**, the file from [Make it yours](/article/setup-identity). Near the bottom is **baseline**. The hourly rate is the middle of the **pay** you list, divided by **hoursPerYear**:'
+      content: 'Open **src/data/FoundersConfig.json**, the file from [Your name on it](/article/setup-identity). Near the bottom is **baseline**. The hourly rate is the middle of the **pay** you list, divided by **hoursPerYear**:'
     },
     {
       id: 'pay-code',

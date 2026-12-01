@@ -731,7 +731,7 @@ interface BadgeParams {
  * Parse Badge parameters from string
  * Example: "text=Visit Dashboard,variant=primary,size=lg,link=/theunpartydashboard"
  */
-function parseBadgeParams(paramsStr: string): BadgeParams {
+export function parseBadgeParams(paramsStr: string): BadgeParams {
   const params: BadgeParams = {};
 
   const parts = paramsStr.split(',');

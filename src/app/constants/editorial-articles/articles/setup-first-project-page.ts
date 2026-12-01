@@ -13,6 +13,7 @@ export const SETUP_FIRST_PROJECT_PAGE_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders give one of their projects its own page on their Next.js site: create it with one command from an article they already wrote, check it, and push it live with GitHub Desktop.',
   category: 'SETUP.',
   date: '2026-09-29',
+  updated: '2026-11-17',
   published: true,
   author: 'justin-murry',
   readTime: '5 min',
@@ -149,7 +150,7 @@ export const SETUP_FIRST_PROJECT_PAGE_ARTICLE: EditorialArticle = {
     {
       id: 'warn-list',
       type: 'list',
-      content: '**Your article stays where it was** — it now lives at two addresses: in the article list and on the project page. That is expected|**unparty\'s project pages show more** — effort charts, repository stats, onboarding steps. Those read data about unparty\'s own projects, so yours starts with just the article|**Renaming means a new page** — to change the address, run **./create-page** again with the new name, then delete the old folder and its line in **site-routes.ts**. Old links stop working|**Your founder page is its own step** — the page about you, at **/founders**, is filled in during **Make it yours: identity**',
+      content: '**Your article stays where it was** — it now lives at two addresses: in the article list and on the project page. That is expected|**unparty\'s project pages show more** — effort charts, repository stats, onboarding steps. Those read data about unparty\'s own projects, so yours starts with just the article|**Renaming means a new page** — to change the address, run **./create-page** again with the new name, then delete the old folder and its line in **site-routes.ts**. Old links stop working|**Your founder page is its own step** — the page about you, at **/founders**, is filled in during **Your name on it**',
       metadata: { style: 'accent' }
     },
     {
@@ -186,7 +187,7 @@ export const SETUP_FIRST_PROJECT_PAGE_ARTICLE: EditorialArticle = {
     {
       id: 'closing-para',
       type: 'paragraph',
-      content: 'Your copy runs, it is live at your own address, it knows you own it, and it holds your cover, your story, your article, and your first project page. One required step remains, and it is the last: **Make it yours: identity**, where your founder page and your name replace unparty\'s everywhere. After that, the optional steps add payments, email, uploads and more, one at a time, whenever you need them.'
+      content: 'Your copy runs, it is live at your own address, it knows you own it, and it holds your cover, your story, your article, and your first project page. That is every required step. From here, the optional steps add payments, email, uploads and more, one at a time, whenever you need them.'
     },
     {
       id: 'final-quote',

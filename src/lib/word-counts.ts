@@ -19,7 +19,8 @@ import type { EditorialArticle } from '@/app/constants/editorial-articles/types'
 import { getAuthorDisplayName } from '@/app/constants/authors';
 import { FOUNDER, FOUNDER_ANSWERS, LEGAL_NAME, SITE_NAME } from '@/app/constants/organization';
 import type { WordCount, WordSource } from '@/app/components/resume/types';
-import { wordsOf } from '@/lib/words';
+import { rawWords, wordsOf } from '@/lib/words';
+import { cleanDataset, type CleanData } from '@/lib/word-clean';
 
 export type { WordCount, WordSource };
 export const WORD_SOURCES: WordSource[] = ['stories', 'articles', 'both'];
@@ -54,6 +55,21 @@ function stripMarkdown(markdown: string): string {
     .trim();
 }
 
+/** How many words an article keeps in the sections the counting skips (code, link rows) */
+function articleSkipped(article: EditorialArticle): number {
+  let words = 0;
+  for (const section of article.sections) {
+    if (NON_PROSE_SECTIONS.has(section.type) && section.content) words += rawWords(stripHtml(section.content)).length;
+  }
+  return words;
+}
+
+/** How many words a story keeps in code and :::directives::: */
+function storySkipped(markdown: string): number {
+  const blocks = [...markdown.matchAll(/```[\s\S]*?```|:::[\s\S]*?:::|`[^`]*`/g)].map((match) => match[0]);
+  return blocks.reduce((sum, block) => sum + rawWords(block).length, 0);
+}
+
 function articleText(article: EditorialArticle): string {
   const parts: string[] = [article.title, ...(article.tags ?? [])];
   for (const section of article.sections) {
@@ -65,7 +81,9 @@ function articleText(article: EditorialArticle): string {
       parts.push(...(section.metadata?.headers ?? []), ...(section.metadata?.rows ?? []).flat());
     }
   }
-  return stripMarkdown(parts.join(' '));
+  // Each part ends a sentence, so a title never runs into the tag after it
+  // ("Component Make") when phrases are counted
+  return stripMarkdown(parts.map((part) => part.trim().replace(/[.!?:;]*$/, '.')).join(' '));
 }
 
 function tokenize(text: string): string[] {
@@ -77,6 +95,9 @@ export interface OwnPiece {
   title: string;
   href: string;
   text: string;
+  kind: 'story' | 'article';
+  date?: string; // YYYY-MM-DD, when it was first published
+  skipped: number; // Words in code and link rows, which the counting leaves out
 }
 
 /** The founder's published stories and articles (only work credited to them or the site) */
@@ -84,7 +105,9 @@ export async function ownPieces(from: WordSource = 'both'): Promise<OwnPiece[]> 
   const pieces: OwnPiece[] = [];
   if (from !== 'stories') {
     for (const article of getPublishedEditorialArticles()) {
-      if (isOwn(article.author)) pieces.push({ title: article.title, href: `/article/${article.slug}`, text: articleText(article) });
+      if (isOwn(article.author)) {
+        pieces.push({ title: article.title, href: `/article/${article.slug}`, text: articleText(article), kind: 'article', date: article.date || undefined, skipped: articleSkipped(article) });
+      }
     }
   }
   if (from !== 'articles') {
@@ -94,7 +117,14 @@ export async function ownPieces(from: WordSource = 'both'): Promise<OwnPiece[]> 
     );
     for (const { slug, story } of stories) {
       if (story?.metadata.published && isOwn(story.metadata.author)) {
-        pieces.push({ title: story.metadata.title, href: `/story/${slug}`, text: `${story.metadata.title} ${stripMarkdown(story.content ?? '')}` });
+        pieces.push({
+          title: story.metadata.title,
+          href: `/story/${slug}`,
+          text: `${story.metadata.title} ${stripMarkdown(story.content ?? '')}`,
+          kind: 'story',
+          date: story.metadata.date || undefined,
+          skipped: storySkipped(story.content ?? ''),
+        });
       }
     }
   }
@@ -129,4 +159,25 @@ export async function getWordCounts(from: WordSource = 'both', limit = 200): Pro
     .map(([word, count]) => ({ word, count }));
   cache.set(from, { at: Date.now(), words });
   return words.slice(0, limit);
+}
+
+// The cleaned dataset, by source: counted once per server instance, for an
+// hour, like the word lists
+const cleanCache = new Map<WordSource, { at: number; data: CleanData }>();
+
+/**
+ * The founder's writing as a dataset (#1788): every published piece, cleaned
+ * the way src/lib/word-clean.ts cleans anyone's, with the byline's names set
+ * aside. Counts only: the text itself stays on the server.
+ */
+export async function getCleanData(from: WordSource = 'both'): Promise<CleanData> {
+  const cached = cleanCache.get(from);
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.data;
+  const pieces = await ownPieces(from);
+  const data = cleanDataset(
+    pieces.map((piece) => ({ title: piece.title, href: piece.href, kind: piece.kind, date: piece.date, text: piece.text, skipped: piece.skipped })),
+    NAME_WORDS
+  );
+  cleanCache.set(from, { at: Date.now(), data });
+  return data;
 }

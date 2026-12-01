@@ -95,12 +95,15 @@ import { COMPONENT_TYPE_STATLINE_ARTICLE } from './articles/component-type-statl
 import { COMPONENT_BUILD_RHYTHM_ARTICLE } from './articles/component-build-rhythm';
 import { COMPONENT_INK_SYSTEM_ARTICLE } from './articles/component-ink-system';
 import { COMPONENT_COMPONENT_TABLE_ARTICLE } from './articles/component-component-table';
+import { COMPONENT_CLEAN_YOUR_WORDS_ARTICLE } from './articles/component-clean-your-words';
+import { COMPONENT_CREATIVITY_SCORE_ARTICLE } from './articles/component-creativity-score';
+import { COMPONENT_INK_WEEKS_ARTICLE } from './articles/component-ink-weeks';
 
 // Editorial Articles Registry
 export const EDITORIAL_ARTICLES: EditorialArticle[] = [
                       EDITORIAL_SECTION_GUIDE,
                              
-  
+   
   
   
   // Linked from SETUP. steps (prisma/setup-steps.ts)
@@ -205,6 +208,10 @@ export const EDITORIAL_ARTICLES: EditorialArticle[] = [
   
   COMPONENT_COMPONENT_TABLE_ARTICLE,
   
+  
+  COMPONENT_CLEAN_YOUR_WORDS_ARTICLE,
+  COMPONENT_CREATIVITY_SCORE_ARTICLE,
+  COMPONENT_INK_WEEKS_ARTICLE,
   // Add more converted articles here
 ];
 

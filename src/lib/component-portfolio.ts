@@ -56,6 +56,7 @@ export const COMPONENT_NAMES = [
   'ColorPalette',
   'Logo3d',
   'InkTimeline',
+  'InkWeeks',
   'StackLedger',
   'ViewsChart',
   'RepoFocus',
@@ -64,6 +65,8 @@ export const COMPONENT_NAMES = [
   'InkPath',
   'InkSystem',
   'InkWords',
+  'CleanYourWords',
+  'CreativityScore',
   'NextStep',
   // Found embeddable but unregistered by the missing-components audit (#1433):
   // page-wired or orphaned blocks that render standalone, now in the portfolio

@@ -27,12 +27,6 @@ export default function Connect() {
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-12 py-8">
       {/* TODO: SHOULD READ FROM FOUNDERSCONFIG SO THERE IS NOT HARDCODED COPY HERE */}
       <header className="space-y-4 text-left">
-        <p
-          className="font-vt323 text-xs font-bold uppercase tracking-widest"
-          style={{ color: colorValue }}
-        >
-          CONNECT.
-        </p>
         <h1
           className="font-vt323 text-3xl font-bold leading-none tracking-tight sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl"
           style={{ color: colorValue }}

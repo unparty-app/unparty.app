@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   // included. On Vercel, public/ is served from the CDN and isn't in a
   // function unless it's named here
   outputFileTracingIncludes: {
+    // The creativity score's crawler report (#1788): read from disk at request time
+    '/api/words/creativity-report': ['./src/app/theunpartycrawler/claude_report.md'],
     '/api/og': [
       './src/app/api/og/fonts/*.woff',
       './public/covers/*.{png,jpg,jpeg,gif,svg}',
