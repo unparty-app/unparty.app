@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import StorySchema from '@/utils/StorySchema';
+import { resolveCoverSrc } from '@/app/utils/coverPath';
 
 function verifyApiKey(request: NextRequest): boolean {
   const apiKey = process.env.STORY_API_KEY;
@@ -25,7 +26,8 @@ export async function GET(request: NextRequest) {
         author: story.metadata.author,
         date: story.metadata.date,
         published: story.metadata.published,
-        coverUrl: `/covers/${coverId}.png`,
+        // The story's own cover when it names one, with its real extension
+        coverUrl: resolveCoverSrc(story.metadata.cover || coverId),
       };
     })
     .sort((a, b) => a.storyId.localeCompare(b.storyId));

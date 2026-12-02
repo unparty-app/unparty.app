@@ -24,8 +24,9 @@ function resolveBreadcrumbCoverSrc(pathname: string, unpppCover?: string): strin
 
   const story = pathname.match(/^\/story\/([^/]+)\/?$/);
   if (story) {
-    const coverId = (storiesManifest.slugToCoverId as Record<string, string>)[decodeURIComponent(story[1])];
-    if (coverId) return resolveCoverSrc(coverId);
+    // The story's own cover (frontmatter `cover:`), not the one its number names
+    const cover = (storiesManifest.slugToCover as Record<string, string>)[decodeURIComponent(story[1])];
+    if (cover) return resolveCoverSrc(cover);
   }
 
   const article = pathname.match(/^\/article\/([^/]+)\/?$/);

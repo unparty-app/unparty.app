@@ -59,7 +59,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ stor
     if (published || listed) {
       await writeRepoFile(
         'src/data/storiesManifest.json',
-        (manifest) => `${JSON.stringify(manifestWith(JSON.parse(manifest) as StoriesManifest, storyId, slug, published), null, 2)}`,
+        (manifest) => `${JSON.stringify(manifestWith(JSON.parse(manifest) as StoriesManifest, storyId, slug, published, fields.cover), null, 2)}`,
         { branch: `story-${storyId}`, title: `STORY. ${fields.title} (${storyId})`, body: 'Written in the story writer (/admin/stories).' }
       );
     }

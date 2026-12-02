@@ -13,8 +13,9 @@ const STORY_ROUTES = storiesManifest.published.map(coverId => `/story/${coverId}
 function storyNeighbor(route: string | undefined): Neighbor | undefined {
   if (!route) return undefined;
   const slug = route.replace('/story/', '');
-  const coverId = (storiesManifest.slugToCoverId as Record<string, string>)[slug];
-  return { href: route, name: `${slug.toUpperCase()}.`, cover: coverId ? resolveCoverSrc(coverId) : undefined };
+  // The story's own cover (frontmatter `cover:`), not the one its number names
+  const cover = (storiesManifest.slugToCover as Record<string, string>)[slug];
+  return { href: route, name: `${slug.toUpperCase()}.`, cover: cover ? resolveCoverSrc(cover) : undefined };
 }
 
 export default function StoryNavigation() {

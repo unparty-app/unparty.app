@@ -73,6 +73,8 @@ export interface StoriesManifest {
   published: string[];
   slugToCoverId: Record<string, string>;
   coverIdToSlug: Record<string, string>;
+  // The cover each story shows: its frontmatter `cover:`, else its number's
+  slugToCover?: Record<string, string>;
   generatedAt?: string;
 }
 
@@ -99,8 +101,12 @@ export function slugFor(manifest: StoriesManifest, storyId: string, fields: Reco
   return taken && taken !== coverId ? `${wanted}-${num}` : wanted;
 }
 
-/** The manifest with a story listed under its slug while published, and left out once it isn't */
-export function manifestWith(manifest: StoriesManifest, storyId: string, slug: string, published: boolean): StoriesManifest {
+/**
+ * The manifest with a story listed under its slug while published, and left
+ * out once it isn't. `cover` is the story's frontmatter `cover:`, kept in
+ * slugToCover so its neighbors and breadcrumbs show it
+ */
+export function manifestWith(manifest: StoriesManifest, storyId: string, slug: string, published: boolean, cover?: string): StoriesManifest {
   const coverId = storyId.replace('story-', 'cover-');
   const entries = Object.entries(manifest.coverIdToSlug).filter(([cover]) => cover !== coverId);
   if (published) entries.push([coverId, slug]);
@@ -109,6 +115,7 @@ export function manifestWith(manifest: StoriesManifest, storyId: string, slug: s
     published: entries.map(([, s]) => s),
     slugToCoverId: Object.fromEntries(entries.map(([cover, s]) => [s, cover])),
     coverIdToSlug: Object.fromEntries(entries),
+    slugToCover: Object.fromEntries(entries.map(([id, s]) => [s, id === coverId ? cover || id : manifest.slugToCover?.[s] ?? id])),
     generatedAt: new Date().toISOString(),
   };
 }

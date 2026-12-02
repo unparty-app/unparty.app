@@ -3,7 +3,7 @@ title: "Story 051"
 subtitle: "This story is coming soon"
 description: "A story inspired by cover 051"
 author: "unparty"
-date: "2026-12-01"
+date: "2026-12-02"
 category: "STORIES"
 published: false
 ---

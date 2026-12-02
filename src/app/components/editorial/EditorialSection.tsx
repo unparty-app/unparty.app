@@ -1126,10 +1126,14 @@ const StepAwareScrollRowImage: React.FC<{
  * (CoverPhotoCard), lifting on hover, with the title and a short line set
  * under it, so the row reads on a phone too, where nothing hovers. A piece
  * with no photo gets a type cover: its title set large on its color (or a
- * tint of the theme color), so the card reads as designed, not as missing
+ * tint of the theme color), so the card reads as designed, not as missing.
+ * A cover that fails to load (a story numbered for a cover no one has made,
+ * like cover-301) gets the type cover too
  */
-const ArticleCoverCard: React.FC<{ href: string; cover?: string; color?: string; title: string; subtitle?: string }> = ({ href, cover, color, title, subtitle }) => {
+const ArticleCoverCard: React.FC<{ href: string; cover?: string; color?: string; title: string; subtitle?: string }> = ({ href, cover: coverSrc, color, title, subtitle }) => {
   const fill = !color || color === 'theme' ? 'var(--theme-color)' : color;
+  const [failed, setFailed] = React.useState(false);
+  const cover = failed ? undefined : coverSrc;
   return (
     <Link href={href} className="group block">
       <div
@@ -1137,7 +1141,7 @@ const ArticleCoverCard: React.FC<{ href: string; cover?: string; color?: string;
         style={{ aspectRatio: '16/9', background: cover ? undefined : `color-mix(in srgb, ${fill} ${color ? 100 : 16}%, var(--background))` }}
       >
         {cover ? (
-          <Image src={cover} alt="" fill className="object-cover" sizes="280px" />
+          <Image src={cover} alt="" fill className="object-cover" sizes="280px" onError={() => setFailed(true)} />
         ) : (
           <div
             className="absolute inset-x-4 bottom-3 line-clamp-2 font-vt323 text-3xl leading-none"

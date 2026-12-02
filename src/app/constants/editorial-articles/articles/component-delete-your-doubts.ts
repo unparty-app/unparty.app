@@ -9,8 +9,10 @@ export const COMPONENT_DELETE_YOUR_DOUBTS_ARTICLE: EditorialArticle = {
   description: 'Pick a time, write down every doubt, then delete them one at a time with a stroke of the pen.',
   category: 'MAKE.',
   date: '2026-10-15',
-  updated: '2026-11-29',
+  updated: '2026-12-01',
   published: true,
+  // The demo: 720p, no audio (2.3 MB), shipped to copies in public-keep.txt
+  coverVideo: '/delete-your-doubts-demo.mp4',
   coverColor: 'theme',
   coverStyle: 'tile',
   presents: { component: 'DeleteYourDoubts', needs: ['clerk'] },
@@ -32,9 +34,10 @@ export const COMPONENT_DELETE_YOUR_DOUBTS_ARTICLE: EditorialArticle = {
     rightSections: [
       {
       id: 'what-it-does',
-      type: 'paragraph',
-      content: 'Start by picking a length of time for you to focus. Next write down whatever doubts you have that may be holding you back. As you let go and write out your doubts a small tally will appear. When time is up your doubts show up as a cloud, from there you can let them go or keep them and track where they show up in your writing.'
+      type: 'personal',
+      content: 'Start by picking a length of time for you to focus. Next write down whatever doubts you have that may be holding you back. When your time is up your doubts show up as a cloud, from there you can let them go or keep them and track where they show up in your writing.'
     },
+    
 
     ]
 

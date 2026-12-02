@@ -8,5 +8,8 @@
   "coverIdToSlug": {
     "cover-001": "what-you-start-with"
   },
-  "generatedAt": "2026-12-01T14:18:50-05:00"
+  "slugToCover": {
+    "what-you-start-with": "cover-001"
+  },
+  "generatedAt": "2026-12-02T06:14:14Z"
 }

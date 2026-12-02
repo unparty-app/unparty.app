@@ -27,6 +27,13 @@ function parseTitle(content) {
   return match ? match[1].trim() : null;
 }
 
+// A story's own cover (frontmatter `cover:`), when it isn't the one its number names
+function parseCover(content) {
+  const frontmatter = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+  const match = frontmatter.match(/^cover:\s*["']?([^"'\n]+?)["']?\s*$/m);
+  return match ? match[1].trim() : null;
+}
+
 function parsePublished(content) {
   return /^---[\s\S]*?\npublished:\s*true[\s\S]*?---/m.test(content);
 }
@@ -53,7 +60,8 @@ function generateStoriesManifest() {
       const title = parseTitle(content);
       const existingSlug = parseExistingSlug(content);
       const isPublished = parsePublished(content);
-      return { storyId, coverId, num, filePath, content, title, existingSlug, isPublished };
+      const cover = parseCover(content);
+      return { storyId, coverId, num, filePath, content, title, existingSlug, isPublished, cover };
     })
     .filter(s => s.isPublished)
     .sort((a, b) => a.num - b.num);
@@ -85,15 +93,19 @@ function generateStoriesManifest() {
   // Build maps
   const slugToCoverId = {};
   const coverIdToSlug = {};
+  // The cover each story shows: its frontmatter `cover:` when it sets one (a
+  // cover renamed since, like cover-301 → cover-mom-001), else its number's
+  const slugToCover = {};
   const published = [];
 
   for (const story of stories) {
     slugToCoverId[story.slug] = story.coverId;
     coverIdToSlug[story.coverId] = story.slug;
+    slugToCover[story.slug] = story.cover || story.coverId;
     published.push(story.slug);
   }
 
-  const manifest = { published, slugToCoverId, coverIdToSlug, generatedAt: new Date().toISOString() };
+  const manifest = { published, slugToCoverId, coverIdToSlug, slugToCover, generatedAt: new Date().toISOString() };
   const manifestPath = path.join(__dirname, '../src/data/storiesManifest.json');
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 

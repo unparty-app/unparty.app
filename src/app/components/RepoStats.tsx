@@ -79,6 +79,32 @@ interface UnpppCoreConfig {
 const formatConfigDate = (dateString: string) =>
   new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
 
+/**
+ * A story's cover thumbnail, or the repo's color where it has none: a story
+ * whose cover isn't in cover-extensions.json is never requested, and one that
+ * is listed but fails to load (no file yet) turns to the color too, as
+ * UnpppCircle does. Stories 300 and 301 have no cover image yet
+ */
+function StoryThumb({ coverId, title, color }: { coverId: string; title: string; color: string }) {
+  const ext = (coverExtensions as Record<string, string>)[coverId]
+  const [errored, setErrored] = useState(false)
+  return (
+    <div className="relative h-8 w-12 flex-shrink-0 overflow-hidden rounded" style={{ backgroundColor: color }}>
+      {ext && !errored && (
+        <Image
+          src={`/covers/${coverId}.${ext}`}
+          alt={title}
+          fill
+          sizes="48px"
+          className="object-cover"
+          loading="lazy"
+          onError={() => setErrored(true)}
+        />
+      )}
+    </div>
+  )
+}
+
 /** Stories that mention this repo — StoryTable pattern with cover thumbnails, rows link to the story */
 function RepoStoriesTable({ repoName, accent }: { repoName: string; accent: string }) {
   const router = useRouter()
@@ -148,7 +174,6 @@ function RepoStoriesTable({ repoName, accent }: { repoName: string; accent: stri
           <tbody>
         {stories.map((story) => {
           const coverId = story.id.replace('story-', 'cover-')
-          const ext = (coverExtensions as Record<string, string>)[coverId] ?? 'png'
           const storySlug = (storiesManifest.coverIdToSlug as Record<string, string>)[coverId] ?? coverId
           // ?mention= deep-links to the first section referencing this repo
           const storyUrl = `/story/${storySlug}?mention=${encodeURIComponent(repoName)}`
@@ -177,16 +202,7 @@ function RepoStoriesTable({ repoName, accent }: { repoName: string; accent: stri
               {/* Story cover + title */}
               <td className="py-3 pl-0 pr-2 sm:pr-4">
                 <div className="flex items-center gap-3">
-                  <div className="relative h-8 w-12 flex-shrink-0 overflow-hidden rounded">
-                    <Image
-                      src={`/covers/${coverId}.${ext}`}
-                      alt={story.metadata.title}
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                      loading="lazy"
-                    />
-                  </div>
+                  <StoryThumb coverId={coverId} title={story.metadata.title} color={accent} />
                   <span className="font-google-sans-code text-sm" style={{ color: 'var(--foreground)' }}>
                     {story.metadata.title}
                   </span>
