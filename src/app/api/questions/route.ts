@@ -2,7 +2,7 @@ import { dbOn, noDatabase } from '@/lib/db-on';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth-stub.server';
 import { prisma } from '@/lib/prisma';
-import { validateQuestionResponse, logValidationIssues, QuestionResponseRequestSchema, QuestionValidationError } from '@/lib/validation';
+import { validateQuestionResponse, logValidationIssues, answerTooLarge, QuestionResponseRequestSchema, QuestionValidationError, MAX_TEXT_ANSWER_LENGTH, MAX_ANSWER_ITEMS, MAX_ANSWER_ITEM_LENGTH } from '@/lib/validation';
 
 export async function GET(request: NextRequest) {
   try {
@@ -109,6 +109,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Missing required fields: questionId and responseData' },
         { status: 400 }
+      );
+    }
+
+    // Size is always enforced (the type check below stays behind ENABLE_QUESTION_VALIDATION)
+    if (answerTooLarge(responseData)) {
+      return NextResponse.json(
+        {
+          error: `That answer is too long to save. Keep text under ${MAX_TEXT_ANSWER_LENGTH.toLocaleString()} characters, and rankings to ${MAX_ANSWER_ITEMS} items of ${MAX_ANSWER_ITEM_LENGTH} characters.`,
+        },
+        { status: 413 }
       );
     }
 

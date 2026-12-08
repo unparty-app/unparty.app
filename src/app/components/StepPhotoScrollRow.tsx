@@ -52,7 +52,7 @@ export default function StepPhotoScrollRow({
   if (scope === 'mine' && !isSignedIn) {
     return (
       <p className="font-vt323 text-lg" style={{ color: 'var(--text-muted)' }}>
-        <SignInButton mode="modal">
+        <SignInButton>
           <button type="button" className="underline decoration-dotted underline-offset-4">
             sign in to see your photos.
           </button>

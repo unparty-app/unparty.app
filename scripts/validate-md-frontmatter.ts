@@ -24,7 +24,9 @@ const mdFrontmatterSchema = z
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'must be YYYY-MM-DD')
       .refine((d) => !Number.isNaN(Date.parse(d)), 'not a real date'),
     // Required: the loader treats a missing key as published.
-    published: z.boolean({ required_error: 'must be set explicitly (true or false)' }),
+    published: z.boolean({
+      error: (issue) => (issue.input === undefined ? 'must be set explicitly (true or false)' : undefined),
+    }),
     subtitle: z.string().optional(),
     tags: z.array(z.string()).optional(),
     // Set by scripts/stamp-dates.js on every content edit (#1030)
@@ -34,14 +36,14 @@ const mdFrontmatterSchema = z
       .refine((d) => !Number.isNaN(Date.parse(d)), 'not a real date')
       .optional(),
     // Renamed to updated-at, the key stories use; the stamp script writes that one
-    updated: z.undefined({ invalid_type_error: 'renamed to updated-at' }).optional(),
+    updated: z.undefined({ error: 'renamed to updated-at' }).optional(),
     // A single cover, or an inline array of photos (cover: ["/covers/a.webp", "/covers/b.webp"])
     // which renders a PhotoGallery instead of the single hero.
     cover: z.union([z.string(), z.array(z.string())]).optional(),
     coverAlt: z.string().optional(),
     coverVideo: z.string().optional(),
   })
-  .passthrough();
+  .loose();
 
 // Same traversal as scanUnpppDirectoriesForMD(): top-level .md files only, in
 // directories under src/app whose name starts with "theunparty".

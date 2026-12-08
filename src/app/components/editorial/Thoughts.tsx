@@ -252,7 +252,7 @@ export default function Thoughts({ articleSlug }: { articleSlug: string }) {
           </div>
         ) : (
           <p className="font-vt323 text-lg" style={{ color: 'var(--text-muted)' }}>
-            <SignInButton mode="modal">
+            <SignInButton>
               <button type="button" className="underline decoration-dotted underline-offset-4">
                 party to leave a thought.
               </button>

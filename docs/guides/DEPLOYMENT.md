@@ -184,26 +184,20 @@ If you have many variables:
 
 ## Database Migration
 
+Deploying never touches the database. The build runs `prisma generate` and `next build` only, and it completes with no database at all. Tables are created and changed from your computer.
+
 ### First Deployment (New Database)
 
-When deploying for the first time with a fresh database:
+1. **Put both connection strings in `.env`** (`DATABASE_URL`, and `DIRECT_DATABASE_URL` without `-pooler`), and the same two in Vercel's environment variables
 
-1. **Ensure DATABASE_URL is set** in Vercel environment variables
+2. **Create the tables and the SETUP. steps**
+   ```bash
+   npm run db:push        # every table in prisma/schema.prisma
+   npm run db:seed:setup  # the SETUP. curriculum; safe to re-run
+   ```
+   Not `npm run db:seed`: it deletes all steps, categories and progress first. [Add a database](/article/setup-database) walks through this step by step.
 
-2. **Deploy the application**
-   - The build process includes `prisma migrate deploy`
-   - This creates all database tables automatically
-
-3. **Verify migration succeeded**
-   - Check deployment logs in Vercel
-   - Look for: "✓ Database migrations completed"
-
-4. **Seed initial data (optional)**
-   - You may need to manually seed some data
-   - Options:
-     - Use Prisma Studio: `npm run db:studio`
-     - Run seed script: `npm run db:seed`
-     - Manually insert via database provider's interface
+3. **Redeploy**, so the site picks up the variables you added in Vercel
 
 ### Subsequent Deployments (Existing Database)
 
@@ -227,24 +221,13 @@ For updates with schema changes:
    git push
    ```
 
-3. **Deploy**
-   - Vercel automatically runs `prisma migrate deploy`
-   - Migrations apply to production database
-   - Application deploys with updated schema
-
-### Manual Migration (if needed)
-
-If automatic migration fails:
-
-```bash
-# Connect to production via Vercel CLI
-vercel env pull .env.production
-
-# Run migration against production
-DATABASE_URL="your-production-url" npx prisma migrate deploy
-
-# Or use your database provider's CLI tools
-```
+3. **Apply it to production yourself.** Deploying doesn't run migrations, so the live database keeps its old shape until you do. Apply it before the code that needs it goes live, or that code will ask for columns that aren't there yet:
+   ```bash
+   # The production values of both, from Vercel (Settings → Environment Variables).
+   # Set here, they win over the development ones in your .env
+   DATABASE_URL="…" DIRECT_DATABASE_URL="…" npx prisma migrate deploy
+   ```
+   `migrate deploy` only applies migration files that haven't run yet. Never run `npm run db:migrate` (`prisma migrate dev`) against production: it can reset the database.
 
 ---
 
@@ -307,9 +290,9 @@ If something doesn't work:
 
 ---
 
-### ❌ Build Fails: "prisma migrate deploy failed"
+### ❌ `npx prisma migrate deploy` fails
 
-**Problem:** Database migration error.
+**Problem:** Database migration error (the build never runs migrations, so this only happens when you apply one yourself).
 
 **Possible causes:**
 1. Database is unreachable
@@ -329,13 +312,13 @@ If something doesn't work:
    - Verify database is running
    - Check firewall/security settings
 
-3. **Reset and retry:**
+3. **Test it, then apply it again:**
    ```bash
-   # Locally, test the migration
-   npm run db:push
-   
-   # If successful, redeploy
-   git push
+   # Against your development database (.env), check the migration applies
+   npm run db:migrate
+
+   # Then against production (a redeploy doesn't apply it)
+   DATABASE_URL="…" DIRECT_DATABASE_URL="…" npx prisma migrate deploy
    ```
 
 ---

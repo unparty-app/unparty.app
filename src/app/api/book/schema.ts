@@ -27,7 +27,7 @@ export const createBookSchema = z
     quote: quoteField,
     page: z.number().int().positive().optional(),
     publisher: z.string().optional(),
-    publisherLink: z.string().url().optional(),
+    publisherLink: z.url().optional(),
     condition: z.string().optional(),
   })
   .refine(requireAttributionWithQuote, attributionRefinement);
@@ -39,7 +39,7 @@ export const updateBookSchema = z
     quote: quoteField,
     page: z.number().int().positive().optional(),
     publisher: z.string().optional(),
-    publisherLink: z.string().url().optional(),
+    publisherLink: z.url().optional(),
     condition: z.string().optional(),
   })
   .refine(requireAttributionWithQuote, attributionRefinement);

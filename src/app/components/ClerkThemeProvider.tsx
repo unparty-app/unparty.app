@@ -23,13 +23,17 @@ export default function ClerkThemeProvider({ children }: ClerkThemeProviderProps
 
   return (
     <ClerkProvider
+      // Anything Clerk sends to sign in goes to the site's own (SignIn.tsx),
+      // never Clerk's prebuilt or hosted screens
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
       // Satellite apps' origins must be trusted so their sign-in/sign-up
       // redirects back here work.
       // See https://clerk.com/docs/guides/dashboard/dns-domains/satellite-domains
       allowedRedirectOrigins={ALLOWED_REDIRECT_ORIGINS.length > 0 ? ALLOWED_REDIRECT_ORIGINS : undefined}
       appearance={{
-        baseTheme: dark,
-        layout: {
+        theme: dark,
+        options: {
           animations: true,
           logoImageUrl: SITE_LOGO_PATH,
           logoPlacement: 'inside',

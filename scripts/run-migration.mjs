@@ -1,4 +1,4 @@
-import { google } from 'googleapis';
+import { auth, sheets } from '@googleapis/sheets';
 import { PrismaClient } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import { readFileSync } from 'fs';
@@ -66,15 +66,14 @@ async function authorizeGoogle() {
     throw new Error('GOOGLE_PRIVATE_KEY is not properly formatted');
   }
 
-  const jwt = new google.auth.JWT(
-    process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-    undefined,
-    privateKey,
-    ['https://www.googleapis.com/auth/spreadsheets']
-  );
+  const jwt = new auth.JWT({
+    email: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+    key: privateKey,
+    scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  });
 
   await jwt.authorize();
-  return google.sheets({ version: 'v4', auth: jwt });
+  return sheets({ version: 'v4', auth: jwt });
 }
 
 async function migrateBooks() {

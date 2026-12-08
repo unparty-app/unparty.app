@@ -8,7 +8,7 @@ export const SETUP_GITHUB_ARTICLE: EditorialArticle = {
   description: 'A step-by-step GitHub setup guide for non-technical founders and small business owners. Create a GitHub account, choose a username you can keep, turn on two-factor authentication, and store your recovery codes, so your codebase has a safe home before you receive your copy of unparty-app.',
   category: 'SETUP.',
   date: '2026-09-28',
-  updated: '2026-11-17',
+  updated: '2026-11-27',
   published: true,
   author: 'justin-murry',
   readTime: '5 min',

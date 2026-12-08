@@ -16,6 +16,18 @@
 import { z } from 'zod';
 
 /**
+ * Size limits for anything that comes from a request. Every array parsed from
+ * outside needs a .max(): zod stops early on an oversized one, while an array
+ * with no limit collects an issue per bad element and can run a function out
+ * of memory (GHSA-mrhx-c7xc-m3w5). The answer limits sit well above what the
+ * answer UIs send.
+ */
+export const MAX_TEXT_ANSWER_LENGTH = 10_000;
+export const MAX_ANSWER_ITEMS = 100;
+export const MAX_ANSWER_ITEM_LENGTH = 500;
+export const MAX_QUESTION_CHOICES = 100;
+
+/**
  * Question type enum schema
  */
 export const QuestionTypeSchema = z.enum([
@@ -59,13 +71,13 @@ export const QuestionSchema = z
     model: z.string().min(1, 'Model field is required for categorization'),
     
     // Optional fields
-    choices: z.array(z.string().min(1)).optional(),
+    choices: z.array(z.string().min(1)).max(MAX_QUESTION_CHOICES).optional(),
     scaleMin: z.number().optional(),
     scaleMax: z.number().optional(),
     scaleStep: z.number().positive().optional(),
     scalePrefix: z.string().optional(),
     scaleSuffix: z.string().optional(),
-    scaleLabels: z.array(ScaleLabelSchema).optional(),
+    scaleLabels: z.array(ScaleLabelSchema).max(MAX_QUESTION_CHOICES).optional(),
     audience: QuestionAudienceSchema.optional(),
     order: z.number().int().nonnegative().optional()
   })
@@ -122,7 +134,7 @@ export const QuestionCategorySchema = z.object({
   label: z.string().min(1),
   step: z.string().min(1),
   audience: QuestionAudienceSchema,
-  questions: z.array(QuestionSchema).min(1, 'Category must have at least one question')
+  questions: z.array(QuestionSchema).min(1, 'Category must have at least one question').max(MAX_QUESTION_CHOICES)
 });
 
 /**
@@ -130,7 +142,7 @@ export const QuestionCategorySchema = z.object({
  * Validates entire foundersquestions.json structure
  */
 export const QuestionsDataSchema = z.object({
-  categories: z.array(QuestionCategorySchema).min(1, 'Must have at least one category')
+  categories: z.array(QuestionCategorySchema).min(1, 'Must have at least one category').max(MAX_QUESTION_CHOICES)
 });
 
 /**
@@ -138,10 +150,23 @@ export const QuestionsDataSchema = z.object({
  * Validates user-submitted answers
  */
 export const QuestionResponseDataSchema = z.union([
-  z.string(),           // text questions
-  z.array(z.string()),  // ranking questions
-  z.number()            // scale questions
+  z.string().max(MAX_TEXT_ANSWER_LENGTH), // text questions
+  z.array(z.string().max(MAX_ANSWER_ITEM_LENGTH)).max(MAX_ANSWER_ITEMS), // ranking questions
+  z.number() // scale questions
 ]);
+
+/**
+ * Whether an answer is too large to take, whatever its shape. Checked on every
+ * request, even with ENABLE_QUESTION_VALIDATION off: the type check stays
+ * behind that flag (some answer UIs send number[] or boolean), the size doesn't.
+ */
+export function answerTooLarge(responseData: unknown): boolean {
+  const size = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value ?? null)).length;
+  if (Array.isArray(responseData)) {
+    return responseData.length > MAX_ANSWER_ITEMS || responseData.some((item) => size(item) > MAX_ANSWER_ITEM_LENGTH);
+  }
+  return size(responseData) > MAX_TEXT_ANSWER_LENGTH;
+}
 
 /**
  * Question response request schema
@@ -163,13 +188,13 @@ const BaseQuestionObjectSchema = z.object({
   text: z.string().min(1, 'Question text is required'),
   type: QuestionTypeSchema,
   model: QuestionModelSchema, // Require strict model enum
-  choices: z.array(z.string().min(1)).optional(),
+  choices: z.array(z.string().min(1)).max(MAX_QUESTION_CHOICES).optional(),
   scaleMin: z.number().optional(),
   scaleMax: z.number().optional(),
   scaleStep: z.number().positive().optional(),
   scalePrefix: z.string().optional(),
   scaleSuffix: z.string().optional(),
-  scaleLabels: z.array(ScaleLabelSchema).optional(),
+  scaleLabels: z.array(ScaleLabelSchema).max(MAX_QUESTION_CHOICES).optional(),
   audience: QuestionAudienceSchema.optional(),
   order: z.number().int().nonnegative().optional()
 });

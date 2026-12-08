@@ -4,6 +4,29 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Prisma's next major is a migration, not a bump (driver adapters, a
+      # prisma.config.ts, the CLI no longer reading .env). It's done by hand,
+      # going from 6 straight to 8 once 8 is stable (#1761). Minor and patch
+      # updates within 6 still come through
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
+      # Tailwind 4 changes how the site looks (borders, rings, hover on
+      # touch, cursors, spacing), so it's a design decision made in #1844,
+      # not a bump. Minor and patch updates within 3 still come through
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # react and react-dom must be the exact same version (react-dom checks),
+      # so they always move together, with their types
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
 
   - package-ecosystem: github-actions
     directory: /

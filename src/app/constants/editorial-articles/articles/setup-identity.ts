@@ -15,7 +15,7 @@ export const SETUP_IDENTITY_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders put their own name on their Next.js site: fill in one config file with the site name, description, legal name, founder profile, photo and links, check it with one command, and see it on every page, in the footer, and on the founder page.',
   category: 'SETUP.',
   date: '2026-09-29',
-  updated: '2026-11-17',
+  updated: '2026-11-27',
   published: true,
   author: 'justin-murry',
   readTime: '8 min',

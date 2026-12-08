@@ -35,7 +35,7 @@ Requires Node 24 (see `.nvmrc`; matches the Vercel project setting).
 ### Database Operations
 - `npm run db:generate` - Generate Prisma client
 - `npm run db:push` - Push schema changes to database (no migration history)
-- `npm run db:migrate` - Run migrations with history (use in production)
+- `npm run db:migrate` - Create and apply a migration locally (`prisma migrate dev`); never against a live database. Production migrations are applied by hand with `npx prisma migrate deploy`: the build doesn't run them (see [DEPLOYMENT.md](./docs/guides/DEPLOYMENT.md))
 - `npm run db:studio` - Open Prisma Studio GUI
 - `npm run db:seed` - Seed database with initial data. **Deletes all steps, categories and user progress first**, so never run it against a live database
 - `npm run db:seed:setup` - Upsert only the SETUP. curriculum (`prisma/setup-steps.ts`); safe to re-run, grants `FOUNDER_USER_ID` access
@@ -162,9 +162,13 @@ When the owner runs a waitlist (`"waitlist": true` in `FoundersConfig.json`, rea
 
 Every `/api/admin/*` handler starts with `adminGuard()` from `src/lib/admin.ts` (401 signed out, 403 not an admin); the proxy also requires sign-in there, but sign-in alone is not enough, since anyone can sign up.
 
+The proxy decides by matching the path, so its gated pages check again on the server, in their layouts: `/admin` and `/blobupload` call `requireSignIn()` and `/party` calls `requireMemberAccess()` (sign-in, plus approval while the waitlist is on), from `src/lib/access.ts`. The waitlist rule itself, `hasMemberAccess()`, lives there too and the proxy uses it. A new gated area gets a layout that calls one of them, as well as its proxy entry.
+
 Auth functions go through stub files, which answer signed out when no sign-in is connected. Always import from those, never directly from `@clerk/nextjs` or `@clerk/nextjs/server`, since Clerk's own hooks throw without its provider:
 - Server Components / API routes: `src/lib/auth-stub.server.ts`
 - Client Components: `src/lib/auth-stub.client.tsx`
+
+Sign-in is always the site's own: `/sign-in` (`SignIn.tsx`, a button for each provider turned on in the copy's Clerk, read by `src/lib/sign-in-providers.ts`) and `/sign-up/continue` (`ContinueSignUp.tsx`, for what a new account still needs). `/sign-up` forwards to `/sign-in`. Clerk's prebuilt `<SignIn>`, `<SignUp>` and sign-in modal aren't exported from the stub (its `SignInButton` goes to `/sign-in`), and the proxy and `ClerkProvider` set `signInUrl`, so Clerk never shows its hosted page either.
 
 ### Database Models
 Defined in `prisma/schema.prisma`. Notable ones:

@@ -9,7 +9,7 @@ export const COMPONENT_DISCO_BALL_ARTICLE: EditorialArticle = {
   description: 'DiscoBall is a 3D mirror ball for your site, in your theme color, with four lighting modes. Drag it around, zoom in, and make it better.',
   category: 'MAKE.',
   date: '2026-10-15',
-  updated: '2026-11-24',
+  updated: '2026-11-27',
   published: true,
   coverColor: 'theme',
   coverStyle: 'compound-eye',

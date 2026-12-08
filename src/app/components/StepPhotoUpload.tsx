@@ -115,7 +115,7 @@ export default function StepPhotoUpload({
           </button>
         </div>
       ) : !isSignedIn ? (
-        <SignInButton mode="modal">
+        <SignInButton>
           <button
             type="button"
             className="rounded-full border px-6 py-2 font-google-sans-code text-xs uppercase tracking-wider text-[var(--foreground)] transition hover:bg-[var(--background-highlight)]"

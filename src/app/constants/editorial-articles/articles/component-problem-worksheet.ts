@@ -9,7 +9,7 @@ export const COMPONENT_PROBLEM_WORKSHEET_ARTICLE: EditorialArticle = {
   description: 'Answer each question by picking five words from your site\'s word cloud. the words point to the kind of build your problem is.',
   category: 'MAKE.',
   date: '2026-10-09',
-  updated: '2026-11-12',
+  updated: '2026-11-27',
   published: true,
   coverColor: 'theme',
   coverStyle: 'tile',

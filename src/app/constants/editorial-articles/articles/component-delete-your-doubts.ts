@@ -9,7 +9,7 @@ export const COMPONENT_DELETE_YOUR_DOUBTS_ARTICLE: EditorialArticle = {
   description: 'Pick a time, write down every doubt, then delete them one at a time with a stroke of the pen.',
   category: 'MAKE.',
   date: '2026-10-15',
-  updated: '2026-12-01',
+  updated: '2026-12-07',
   published: true,
   // The demo: 720p, no audio (2.3 MB), shipped to copies in public-keep.txt
   coverVideo: '/delete-your-doubts-demo.mp4',

@@ -9,7 +9,7 @@ export const SETUP_BASELINE_ARTICLE: EditorialArticle = {
   description: 'A step-by-step guide to the baseline in your copy of unparty-app: the market pay that sets your hourly rate, what an hour costs in an LLM, and the projects you have built with their real hours. Keep the one your copy ships with, set your own numbers, or have your LLM make one for your market. Goal Budget and Expensd price every build with it.',
   category: 'SETUP.',
   date: '2026-10-17',
-  updated: '2026-11-17',
+  updated: '2026-11-27',
   published: true,
   author: 'justin-murry',
   readTime: '10 min',

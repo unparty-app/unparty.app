@@ -1,4 +1,4 @@
-import { google, analyticsdata_v1beta } from 'googleapis';
+import { analyticsdata, analyticsdata_v1beta, auth } from '@googleapis/analyticsdata';
 
 /**
  * GA4 Data API query layer for /article and /story organic-traffic reporting
@@ -57,7 +57,7 @@ async function getAnalyticsClient(): Promise<analyticsdata_v1beta.Analyticsdata>
       );
     }
 
-    const jwt = new google.auth.JWT(serviceAccountEmail, undefined, privateKey, [ANALYTICS_SCOPE]);
+    const jwt = new auth.JWT({ email: serviceAccountEmail, key: privateKey, scopes: [ANALYTICS_SCOPE] });
 
     try {
       await jwt.authorize();
@@ -76,7 +76,7 @@ async function getAnalyticsClient(): Promise<analyticsdata_v1beta.Analyticsdata>
       hasLoggedInit = true;
     }
 
-    return google.analyticsdata({ version: 'v1beta', auth: jwt });
+    return analyticsdata({ version: 'v1beta', auth: jwt });
   })();
 
   // Don't cache a rejected auth attempt — let the next call retry cleanly.

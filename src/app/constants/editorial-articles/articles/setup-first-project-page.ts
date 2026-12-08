@@ -13,7 +13,7 @@ export const SETUP_FIRST_PROJECT_PAGE_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders give one of their projects its own page on their Next.js site: create it with one command from an article they already wrote, check it, and push it live with GitHub Desktop.',
   category: 'SETUP.',
   date: '2026-09-29',
-  updated: '2026-11-17',
+  updated: '2026-11-27',
   published: true,
   author: 'justin-murry',
   readTime: '5 min',

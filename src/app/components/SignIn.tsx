@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { track } from '@vercel/analytics';
@@ -12,13 +12,17 @@ import HandDrawnArrow from './HandDrawnArrow';
 import SignInOff from './SignInOff';
 import { CLERK_ON } from '@/lib/clerk-on';
 import BuildYours from './build-yours/BuildYours';
+import type { SignInProvider } from '@/lib/sign-in-providers';
 
 interface SignInProps {
   onClose?: () => void;
   className?: string;
+  /** The providers turned on in this copy's Clerk (src/lib/sign-in-providers.ts).
+   * /sign-in passes them from the server; in a modal they're fetched on open */
+  providers?: SignInProvider[];
 }
 
-type Strategy = 'oauth_github' | 'oauth_google' | 'oauth_apple';
+type Strategy = SignInProvider;
 
 const GitHubMark = () => (
   <svg className="size-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -62,8 +66,31 @@ function returnPath(): string | null {
   }
 }
 
+/** Where someone already signed in goes from /sign-in: ?redirect_url, unless it
+ * points back at sign-in or sign-up (which would go in a circle), else /party,
+ * the same place a fresh sign-in lands */
+function signedInDestination(): string {
+  const path = returnPath();
+  return path && !/^\/sign-(in|up)(\/|\?|$)/.test(path) ? path : '/party';
+}
+
+// Where a sign-in started, kept in the tab for /sign-up/continue: a new account
+// that still needs a username comes back through Clerk without it
+const DESTINATION_KEY = 'sign-in-destination';
+
+/** The path a sign-in started from, once (it's cleared), as a same-site path or null */
+export function takeSignInDestination(): string | null {
+  try {
+    const path = sessionStorage.getItem(DESTINATION_KEY);
+    sessionStorage.removeItem(DESTINATION_KEY);
+    return path && path.startsWith('/') && !path.startsWith('//') ? path : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Sign in with GitHub, Google or Apple, on /sign-in and in the Fab's modal.
+ * Sign in with GitHub, Google or Apple, on /sign-in or in a modal (onClose).
  * The provider sends people back to /sso-callback, where Clerk finishes, and
  * from there to where they started: ?redirect_url on /sign-in, the page under
  * the modal, or /party. Below it, the site's ask (FoundersConfig founder.cta):
@@ -73,20 +100,51 @@ export default function SignIn(props: SignInProps) {
   return CLERK_ON ? <ConnectedSignIn {...props} /> : <SignInOff {...props} />;
 }
 
-function ConnectedSignIn({ onClose, className = '' }: SignInProps) {
+function ConnectedSignIn({ onClose, className = '', providers }: SignInProps) {
   const { signIn } = useSignIn();
-  const { isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
   const router = useRouter();
   const { colorValue } = useTheme();
 
   const [pending, setPending] = useState<Strategy | null>(null);
   const [error, setError] = useState('');
 
-  if (isSignedIn) {
+  // Only the buttons this copy's Clerk has turned on. Fetched when they didn't
+  // come from the server; if that fails, all three show, as they did before
+  const [enabled, setEnabled] = useState<Strategy[] | null>(providers ?? null);
+  useEffect(() => {
+    if (providers) return;
+    let live = true;
+    fetch('/api/sign-in-providers')
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then((data: { providers: Strategy[] }) => live && setEnabled(data.providers))
+      .catch(() => live && setEnabled(PROVIDERS.map((p) => p.strategy)));
+    return () => {
+      live = false;
+    };
+  }, [providers]);
+  const rows = enabled ? PROVIDERS.filter((p) => enabled.includes(p.strategy)) : [];
+
+  // Already signed in (or signed in from another tab while the modal is open).
+  // In an effect, not while rendering: closing the modal and navigating both
+  // update other components. Once per sign-in, since the parent's onClose is
+  // a new function on every render. A modal only closes, so the page under it
+  // (and anything half done there) stays; /sign-in moves on, replacing itself
+  // so Back doesn't land on a page that sends you forward again
+  const handled = useRef(false);
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      handled.current = false;
+      return;
+    }
+    if (handled.current) return;
+    handled.current = true;
     if (onClose) onClose();
-    router.push(returnPath() ?? '/');
-    return null;
-  }
+    else router.replace(signedInDestination());
+  }, [isLoaded, isSignedIn, onClose, router]);
+
+  if (isSignedIn) return null;
 
   const signInWith = async (strategy: Strategy, name: string) => {
     if (!signIn) return;
@@ -94,6 +152,11 @@ function ConnectedSignIn({ onClose, className = '' }: SignInProps) {
     setError('');
     const destination = returnPath()
       ?? (onClose ? window.location.pathname + window.location.search : '/party');
+    try {
+      sessionStorage.setItem(DESTINATION_KEY, destination);
+    } catch {
+      // Storage off: a new account finishing its sign-up lands on /party
+    }
     try {
       await signIn.sso({ strategy, redirectCallbackUrl: '/sso-callback', redirectUrl: destination });
     } catch (err: unknown) {
@@ -131,8 +194,17 @@ function ConnectedSignIn({ onClose, className = '' }: SignInProps) {
         <p role="alert" className="mt-4 font-space-grotesk text-sm text-red-600 dark:text-red-400">{error}</p>
       )}
 
-      <ul className="mt-8 border-t" style={{ borderColor: `${colorValue}20` }}>
-        {PROVIDERS.map(({ strategy, name, Mark }) => (
+      {enabled && rows.length === 0 && (
+        <p className="mt-8 font-space-grotesk text-sm text-[var(--text-muted)]">
+          sign-in isn&apos;t open yet: no way in is turned on.{' '}
+          <Link href="/article/setup-sign-in" className="underline decoration-dotted underline-offset-4 hover:text-[var(--foreground)]" style={{ color: colorValue }}>
+            is this your site?
+          </Link>
+        </p>
+      )}
+
+      <ul className={`mt-8 ${rows.length ? 'border-t' : ''}`} style={{ borderColor: `${colorValue}20` }} aria-busy={!enabled}>
+        {rows.map(({ strategy, name, Mark }) => (
           <li key={strategy} className="border-b" style={{ borderColor: `${colorValue}20` }}>
             <button
               type="button"

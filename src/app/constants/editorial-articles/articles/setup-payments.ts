@@ -15,7 +15,7 @@ export const SETUP_PAYMENTS_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders sell from their own Next.js site with Polar: create a product, test a purchase in the sandbox with a test card, connect it to a project page with one config entry, and go live with production keys and a webhook.',
   category: 'SETUP.',
   date: '2026-09-30',
-  updated: '2026-11-17',
+  updated: '2026-11-27',
   published: true,
   author: 'justin-murry',
   readTime: '10 min',

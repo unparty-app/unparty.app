@@ -17,15 +17,11 @@ import {
   useSignIn as clerkUseSignIn,
   useOrganization as clerkUseOrganization,
   UserButton as ClerkUserButton,
-  SignIn as ClerkSignIn,
-  SignUp as ClerkSignUp,
   OrganizationSwitcher as ClerkOrganizationSwitcher,
-  RedirectToSignIn as ClerkRedirectToSignIn,
-  SignInButton as ClerkSignInButton,
   SignOutButton as ClerkSignOutButton,
   AuthenticateWithRedirectCallback as ClerkAuthenticateWithRedirectCallback,
 } from '@clerk/nextjs';
-import SignInOff from '@/app/components/SignInOff';
+import { useRouter } from 'next/navigation';
 import { CLERK_ON } from './clerk-on';
 
 // Export dark theme from @clerk/themes
@@ -41,13 +37,20 @@ function GoToSignIn() {
   return null;
 }
 
-/** Keeps its button as it is, and sends a tap to the page that explains */
-function SignInButtonOff({ children }: { children?: ReactNode }) {
+/**
+ * Keeps its button as it is, and sends a tap to the site's own sign-in
+ * (src/app/components/SignIn.tsx), coming back to this page after. With or
+ * without Clerk: Clerk's prebuilt sign-in modal is never used. Without Clerk,
+ * /sign-in explains that there's no sign-in yet
+ */
+export function SignInButton({ children }: { children?: ReactNode }) {
+  const router = useRouter();
   if (!isValidElement(children)) return null;
   const child = children as ReactElement<{ onClick?: (event: MouseEvent) => void }>;
   return cloneElement(child, {
     onClick: () => {
-      window.location.assign('/sign-in');
+      const here = window.location.pathname + window.location.search;
+      router.push(`/sign-in?redirect_url=${encodeURIComponent(here)}`);
     },
   });
 }
@@ -66,15 +69,11 @@ export const useOrganization = (CLERK_ON ? clerkUseOrganization : () => ({ isLoa
 
 export const UserButton = (CLERK_ON ? ClerkUserButton : Object.assign(Nothing, { UserProfileLink: Nothing })) as typeof ClerkUserButton;
 
-export const SignIn = (CLERK_ON ? ClerkSignIn : SignInOff) as unknown as typeof ClerkSignIn;
-
-export const SignUp = (CLERK_ON ? ClerkSignUp : SignInOff) as unknown as typeof ClerkSignUp;
+// Clerk's prebuilt <SignIn>, <SignUp>, <RedirectToSignIn> and <SignInButton>
+// aren't exported: every way in is the site's own sign-in, /sign-in (SignIn.tsx)
+// and /sign-up/continue for what a new account still needs (ContinueSignUp.tsx)
 
 export const OrganizationSwitcher = (CLERK_ON ? ClerkOrganizationSwitcher : Nothing) as unknown as typeof ClerkOrganizationSwitcher;
-
-export const RedirectToSignIn = (CLERK_ON ? ClerkRedirectToSignIn : GoToSignIn) as unknown as typeof ClerkRedirectToSignIn;
-
-export const SignInButton = (CLERK_ON ? ClerkSignInButton : SignInButtonOff) as unknown as typeof ClerkSignInButton;
 
 export const SignOutButton = (CLERK_ON ? ClerkSignOutButton : Nothing) as unknown as typeof ClerkSignOutButton;
 

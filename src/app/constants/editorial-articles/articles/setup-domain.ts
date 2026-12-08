@@ -12,7 +12,7 @@ export const SETUP_DOMAIN_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders put their Next.js site on their own domain: add the domain in Vercel, update the site address in one config file so search engines and link previews use it, then, if you added sign-in, move Clerk sign-in to a production instance with its own DNS records and keys, and make yourself admin again.',
   category: 'SETUP.',
   date: '2026-09-29',
-  updated: '2026-11-02',
+  updated: '2026-12-07',
   published: true,
   author: 'justin-murry',
   readTime: '8 min',
@@ -128,7 +128,7 @@ export const SETUP_DOMAIN_ARTICLE: EditorialArticle = {
     {
       id: 'google-note',
       type: 'personal',
-      content: 'Turned on "Continue with Google"? In production, Clerk needs your own Google credentials for it, and walks you through making them under **SSO connections**. Or turn Google off for now and keep email.'
+      content: 'In production, Clerk needs your own credentials for each sign-in button you turned on (GitHub, Google, Apple), and walks you through making them under **SSO connections**. Start with GitHub, and turn the others off until you make theirs.'
     },
     {
       id: 'keys-para',
@@ -154,7 +154,7 @@ export const SETUP_DOMAIN_ARTICLE: EditorialArticle = {
     {
       id: 'admin-steps',
       type: 'list',
-      content: 'Open **www.yourname.com/sign-up** and create your account|In Clerk (production), open **Users**, click your account, and add **"role": "admin"** to its public metadata|Copy your new user ID (it starts **user_**, and it is different from your old one)|Replace **FOUNDER_USER_ID** with the new ID in **.env** and in Vercel, then redeploy|Run **npm run db:seed:setup** on your computer. Your old account keeps its access; the new one gets it too|Sign out of your live site and back in',
+      content: 'Open **www.yourname.com/sign-in**, continue with GitHub, and finish your account|In Clerk (production), open **Users**, click your account, and add **"role": "admin"** to its public metadata|Copy your new user ID (it starts **user_**, and it is different from your old one)|Replace **FOUNDER_USER_ID** with the new ID in **.env** and in Vercel, then redeploy|Run **npm run db:seed:setup** on your computer. Your old account keeps its access; the new one gets it too|Sign out of your live site and back in',
       metadata: { numbered: true }
     },
     {

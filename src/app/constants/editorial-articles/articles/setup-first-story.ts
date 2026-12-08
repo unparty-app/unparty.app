@@ -14,7 +14,7 @@ export const SETUP_FIRST_STORY_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders publish a story on their own Next.js site: create the story file that pairs with a cover, write it in Markdown, publish it with one command so it gets a readable address, and push it live with GitHub Desktop.',
   category: 'SETUP.',
   date: '2026-09-29',
-  updated: '2026-11-24',
+  updated: '2026-11-27',
   published: true,
   author: 'justin-murry',
   readTime: '6 min',

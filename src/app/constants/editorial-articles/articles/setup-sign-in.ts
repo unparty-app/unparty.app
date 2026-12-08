@@ -12,7 +12,7 @@ export const SETUP_SIGN_IN_ARTICLE: EditorialArticle = {
   description: 'How non-technical founders connect Clerk authentication to a Next.js site: create a Clerk application, choose sign-in methods, copy the publishable and secret keys into .env, add public metadata to the session token for roles, and sign up as the first user.',
   category: 'SETUP.',
   date: '2026-09-28',
-  updated: '2026-11-05',
+  updated: '2026-12-07',
   published: true,
   author: 'justin-murry',
   readTime: '7 min',
@@ -33,7 +33,7 @@ export const SETUP_SIGN_IN_ARTICLE: EditorialArticle = {
     {
       id: 'clerk-note',
       type: 'personal',
-      content: '(Clerk handles passwords, email codes, and "Continue with Google" so your site never stores a password itself.)'
+      content: '(People sign in with "Continue with GitHub", Google or Apple, and Clerk handles it, so your site never stores a password.)'
     },
     {
       id: 'challenge-sign-in',
@@ -63,7 +63,7 @@ export const SETUP_SIGN_IN_ARTICLE: EditorialArticle = {
     {
       id: 'app-steps',
       type: 'list',
-      content: '**Application name** — your site or business name. Visitors see it on your sign-in screen|**Sign-in options** — turn on **Email** and, if you like, **Google**. You can change these any time|Click **Create application**',
+      content: '**Application name** — your site or business name. Visitors see it on your sign-in screen|**Sign-in options** — turn on **GitHub**, and **Google** or **Apple** if you like. Your sign-in page shows a button for each one you turn on, and you can change them any time|Click **Create application**',
       metadata: { numbered: true }
     },
     {
@@ -133,7 +133,7 @@ export const SETUP_SIGN_IN_ARTICLE: EditorialArticle = {
     {
       id: 'signup-steps',
       type: 'list',
-      content: 'Open **http://localhost:3000/sign-up** and create your account, with the same email you have used for everything else|Back in the Clerk dashboard, open **Users**. You are the first one|Open **http://localhost:3000/party**. It sends you to a "pending" page. That is correct, and the next step fixes it',
+      content: 'Open **http://localhost:3000/sign-in**, click **Continue with GitHub**, and finish your account (a username and the terms, if Clerk asks for them)|Back in the Clerk dashboard, open **Users**. You are the first one|Open **http://localhost:3000/party**. It sends you to a "pending" page. That is correct, and the next step fixes it',
       metadata: { numbered: true }
     },
     {
@@ -174,7 +174,7 @@ export const SETUP_SIGN_IN_ARTICLE: EditorialArticle = {
     {
       id: 'done-list',
       type: 'list',
-      content: '**.env** has **NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY** and **CLERK_SECRET_KEY**, and **/sign-in** shows a real sign-in page|The session token has the **metadata** claim, saved|You signed up at **/sign-up**, and you appear under **Users** in Clerk|**/party** opens for you once you are signed in'
+      content: '**.env** has **NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY** and **CLERK_SECRET_KEY**, and **/sign-in** shows a real sign-in page|The session token has the **metadata** claim, saved|You signed in at **/sign-in**, and you appear under **Users** in Clerk|**/party** opens for you once you are signed in'
     },
     {
       id: 'closing-para',

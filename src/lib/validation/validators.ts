@@ -58,7 +58,7 @@ export class QuestionValidationError extends Error {
    * Convert Zod error to structured format
    */
   static fromZodError(error: z.ZodError): QuestionValidationError {
-    const errors = error.errors.map((err) => ({
+    const errors = error.issues.map((err) => ({
       path: err.path.join('.'),
       message: err.message
     }));
@@ -235,7 +235,7 @@ export function softValidate<T>(
 
   return {
     success: false,
-    errors: result.error.errors.map((err) => ({
+    errors: result.error.issues.map((err) => ({
       path: err.path.join('.'),
       message: err.message
     }))

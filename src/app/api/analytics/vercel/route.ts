@@ -58,7 +58,7 @@ const VercelAnalyticsEventSchema = z.object({
   deployment: z.string().optional(),
 });
 
-const VercelAnalyticsBatchSchema = z.array(VercelAnalyticsEventSchema);
+const VercelAnalyticsBatchSchema = z.array(VercelAnalyticsEventSchema).max(MAX_BATCH_SIZE);
 
 // sessionId/deviceId are non-nullable BigInt columns, so a missing value
 // (now valid per the schema above) needs a sentinel rather than null.
@@ -93,29 +93,37 @@ export async function POST(request: Request) {
     }
 
     // 3. Parse and validate the payload
-    let events;
+    let parsed: unknown;
     try {
-      const parsed = JSON.parse(body);
-      events = VercelAnalyticsBatchSchema.parse(parsed);
+      parsed = JSON.parse(body);
     } catch (error) {
       console.error('Invalid payload format:', error);
       return NextResponse.json(
-        {
-          error: 'Invalid payload format',
-          details: error instanceof Error ? error.message : 'Unknown error'
-        },
+        { error: 'Invalid payload format', details: error instanceof Error ? error.message : 'Unknown error' },
         { status: 400 }
       );
     }
 
-    // Cheap defense against a malformed/oversized payload forcing an
-    // unbounded createMany — Vercel's own drain batches are well under this.
-    if (events.length > MAX_BATCH_SIZE) {
+    // Cheap defense against an oversized payload, checked before validating it:
+    // it skips the work, and keeps an unbounded createMany out of reach.
+    // Vercel's own drain batches are well under this. The schema's .max() backs it up.
+    if (Array.isArray(parsed) && parsed.length > MAX_BATCH_SIZE) {
       return NextResponse.json(
-        { error: `Batch too large: ${events.length} events exceeds max of ${MAX_BATCH_SIZE}` },
+        { error: `Batch too large: ${parsed.length} events exceeds max of ${MAX_BATCH_SIZE}` },
         { status: 413 }
       );
     }
+
+    const checked = VercelAnalyticsBatchSchema.safeParse(parsed);
+    if (!checked.success) {
+      console.error('Invalid payload format:', checked.error.issues);
+      return NextResponse.json(
+        // The first issue only: zod 4's error.message is the whole issue list as JSON
+        { error: 'Invalid payload format', details: checked.error.issues[0]?.message ?? 'Unknown error' },
+        { status: 400 }
+      );
+    }
+    const events = checked.data;
 
     // 4. Separate pageviews and custom events
     const pageviews = events.filter(e => e.eventType === 'pageview');

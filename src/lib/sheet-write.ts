@@ -1,4 +1,4 @@
-import { google } from 'googleapis';
+import { auth, sheets } from '@googleapis/sheets';
 
 // Writing to the owner's Google Sheet (src/lib/sheet.ts reads it). Server
 // only: the Google client is large and its keys never reach a browser
@@ -16,9 +16,9 @@ export async function appendSheetRow(values: string[]): Promise<void> {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL!;
   // A key pasted into .env keeps its line breaks as \n
   const key = process.env.GOOGLE_PRIVATE_KEY!.replace(/\\n/g, '\n');
-  const auth = new google.auth.JWT(email, undefined, key, ['https://www.googleapis.com/auth/spreadsheets']);
-  const sheets = google.sheets({ version: 'v4', auth });
-  await sheets.spreadsheets.values.append({
+  const jwt = new auth.JWT({ email, key, scopes: ['https://www.googleapis.com/auth/spreadsheets'] });
+  const client = sheets({ version: 'v4', auth: jwt });
+  await client.spreadsheets.values.append({
     spreadsheetId: process.env.GOOGLE_SHEETS_ID!,
     range: 'A1',
     valueInputOption: 'USER_ENTERED',

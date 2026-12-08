@@ -7,6 +7,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { isMissingRoute, isMissingStep, stepIdFrom } from '@/lib/known-routes'
 import { WAITLIST_ON } from '@/app/constants/organization'
 import { CLERK_ON } from '@/lib/clerk-on'
+import { hasMemberAccess } from '@/lib/access'
 
 // Define public routes that don't require authentication
 const isPublicRoute = createRouteMatcher([
@@ -118,10 +119,7 @@ const withClerk = clerkMiddleware(async (auth, req) => {
 
     // Only when the owner runs a waitlist (FoundersConfig.json `waitlist`)
     if (WAITLIST_ON && isWaitlistGatedRoute(req)) {
-      const metadata = sessionClaims?.metadata
-      const isApproved = metadata?.role === 'admin' || metadata?.waitlistStatus === 'approved'
-
-      if (!isApproved) {
+      if (!hasMemberAccess(sessionClaims?.metadata)) {
         const pendingUrl = new URL('/waitlist/pending', req.url)
         return NextResponse.redirect(pendingUrl)
       }
@@ -129,6 +127,11 @@ const withClerk = clerkMiddleware(async (auth, req) => {
   }
 
   return withPathname(req)
+}, {
+  // auth.protect() sends the signed-out to the site's own sign-in, never
+  // Clerk's hosted page (accounts.<domain>)
+  signInUrl: '/sign-in',
+  signUpUrl: '/sign-up',
 })
 
 // No sign-in connected (src/lib/clerk-on.ts): the same routes and the same locks,

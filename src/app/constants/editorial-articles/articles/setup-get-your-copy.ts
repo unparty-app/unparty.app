@@ -10,7 +10,7 @@ export const SETUP_GET_YOUR_COPY_ARTICLE: EditorialArticle = {
   description: 'A step-by-step guide for non-technical founders to get their own copy of this site. Click one button to create a private repository on your GitHub account and put it online with Vercel, then download it with GitHub Desktop when you want to change it. No keys and no terminal required.',
   category: 'SETUP.',
   date: '2026-09-28',
-  updated: '2026-11-17',
+  updated: '2026-11-27',
   published: true,
   author: 'justin-murry',
   readTime: '1 min',

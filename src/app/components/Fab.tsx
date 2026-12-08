@@ -97,7 +97,7 @@ const Fab = () => {
               },
               variables: {
                 colorPrimary: colorValue,
-                colorText: colorValue,
+                colorForeground: colorValue,
                 borderRadius: '0.75rem',
               },
             }}
