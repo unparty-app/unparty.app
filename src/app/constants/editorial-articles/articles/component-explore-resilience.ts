@@ -11,6 +11,7 @@ export const COMPONENT_EXPLORE_RESILIENCE_ARTICLE: EditorialArticle = {
   date: '2026-10-14',
   updated: '2026-10-18',
   published: true,
+  coverVideo: '/explore-resilience-demo.mp4',
   coverColor: 'theme',
   coverStyle: 'tile',
   // needs: none. It reads FoundersConfig baseline and nothing else

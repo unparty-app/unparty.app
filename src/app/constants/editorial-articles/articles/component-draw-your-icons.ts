@@ -10,6 +10,7 @@ export const COMPONENT_DRAW_YOUR_ICONS_ARTICLE: EditorialArticle = {
   category: 'MAKE.',
   date: '2026-10-16',
   published: true,
+  coverVideo: '/draw-your-icons-demo.mp4',
   coverColor: 'theme',
   coverStyle: 'tile',
   // needs, found by npm run create:component-article -- --needs:
